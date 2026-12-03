@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CalendarPlus, ChevronDown, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button, Facts, Modal, OutsideLink } from './common'
-import { addCalendar, brand, compactDate, dayCopy, displayDate, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
+import { Button, Facts, Modal, OutsideLink, Signature } from './common'
+import { addCalendar, brand, dayCopy, displayDate, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
 import Rsvp from './rsvp'
 import { GiftCard } from './shop'
 import { useStore } from './state'
@@ -71,55 +71,58 @@ export default function Invitation() {
     ['Endereço',settings.venue_address],['Estacionamento',settings.parking],['Traje sugerido',settings.dress_code],
     ['Orientações',settings.additional_information],
   ]
-  const previews=data.categories.flatMap(category=>category.gifts.filter(gift=>gift.available).slice(0,1)).slice(0,8)
+  const previews=data.categories.flatMap(category=>{
+    const gift=category.gifts.find(item=>item.available)
+    return gift?[{gift,category}]:[]
+  }).slice(0,8)
   return <main id="conteudo">
     <section className="hero" aria-labelledby="title">
       <div className="hero-content">
         <p className="hero-intro">{v.hero_intro||'O amor sempre soube o caminho.'}</p>
-        <h1 id="title">{settings.groom_name} <i>&amp;</i><br/>{' '}{settings.bride_name}</h1>
-        <div className="hero-rule"/>
+        <h1 id="title"><Signature src={v.logo}/></h1>
         <p className="hero-copy">{v.hero_copy||heroCopy}</p>
         <div className="hero-actions"><Button to="/#confirmar-presenca">Confirmar minha presença</Button>
           <Link className="story-link" to="/#nossa-historia">Conheça nossa história</Link></div>
       </div>
-      <div className="hero-center">
-        <div className={'hero-arch'+(v.hero?' portrait':'')}>
+      <div className="hero-media">
+        <figure className="hero-portrait">
           <img className="hero-image" fetchPriority="high" src={v.hero||brand.hero}
-            alt={v.hero?(v.hero_alt||'Jeremias e Yasmin'):'Detalhe do convite oficial com aquarela e o monograma do casal'}/>
-        </div>
-        <div className="hero-seal"><img src={v.monogram||brand.mark} alt=""/></div>
-      </div>
-      <div className="hero-side">
+            alt={v.hero?v.hero_alt||'Jeremias e Yasmin':'Convite oficial com aquarela e monograma'}/>
+        </figure>
         <figure className="hero-mini hero-mini-one"><img src={v.secondary_one||brand.detail}
-          alt={v.secondary_one?v.secondary_one_alt||'Uma lembrança de Jeremias e Yasmin':'Monograma em linho'} /></figure>
+          alt={v.secondary_one?v.secondary_one_alt||'Uma lembrança de Jeremias e Yasmin':'Monograma em linho'}/></figure>
         <figure className="hero-mini hero-mini-two"><img src={v.secondary_two||brand.table}
-          alt={v.secondary_two?v.secondary_two_alt||'Uma lembrança de Jeremias e Yasmin':'Mesa posta com a papelaria oficial'} /></figure>
-        <div className="hero-date"><span>{compactDate(settings.wedding_date)}</span><p>O começo do nosso<br/>para sempre.</p></div>
+          alt={v.secondary_two?v.secondary_two_alt||'Uma lembrança de Jeremias e Yasmin':'Mesa posta do casamento'}/></figure>
       </div>
     </section>
     <Facts settings={settings}/>
     <Countdown settings={settings}/>
     <section className="story section-pad" id="nossa-historia">
       <div className="story-spread">
-        <div className="story-aside">
-          <img className="story-photo" loading="lazy" src={v.secondary_one||brand.detail}
-            alt={v.secondary_one?v.secondary_one_alt||'Uma lembrança do casal':'Monograma aplicado à papelaria oficial'}/>
-          <img className="signature" loading="lazy" src={v.logo||brand.logo} alt="Assinatura visual de Jeremias e Yasmin"/>
-        </div>
+        <figure className="story-aside">
+          <img className="story-photo" loading="lazy" decoding="async" src={v.story_photo||v.secondary_one||brand.detail}
+            alt={(v.story_photo?v.story_photo_alt:v.secondary_one_alt)||(v.story_photo||v.secondary_one?'Uma lembrança do casal':'Monograma aplicado à papelaria oficial')}/>
+        </figure>
         <article className="story-article">
           <h2>Nossa história</h2>
-          <p className="lead-quote"><i>{storyLead}</i></p>
+          <p className="lead-quote">{storyLead}</p>
           {paragraphs.map((paragraph,index)=><p className={!v.story && index>=paragraphs.length-3?'story-last':''} key={index}>
             {!v.story && [paragraphs.length-3,paragraphs.length-1].includes(index)?<strong>{paragraph}</strong>:paragraph}
           </p>)}
         </article>
       </div>
-      <ol className="timeline" aria-label="Linha do tempo do casal">
-        {milestones.map(([date,description],index)=><li key={date}>
-          {v.timeline?.[index]&&<img src={v.timeline[index]} loading="lazy" alt={description}/>}
-          <strong>{index===6?displayDate(settings.wedding_date):date}</strong><span>{description}</span>
-        </li>)}
-      </ol>
+      <section className="timeline-panel" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">O nosso caminho até aqui.</h2>
+        <ol className="timeline">
+          {milestones.map(([date,description],index)=><li key={date}>
+            <span className="timeline-date">{index===6?displayDate(settings.wedding_date):date}</span>
+            <div className="timeline-entry">
+              <h3>{description}</h3>
+              {v.timeline?.[index]&&<img src={v.timeline[index]} loading="lazy" decoding="async" alt="Jeremias e Yasmin neste momento da história"/>}
+            </div>
+          </li>)}
+        </ol>
+      </section>
     </section>
     <Gallery photos={data.gallery}/>
     <section className="event section-pad" id="o-grande-dia">
@@ -138,7 +141,8 @@ export default function Invitation() {
     {data.settings.gifts_enabled&&<section className="gift-preview section-pad">
       <div className="section-heading"><h2>Um carinho para o<br/> nosso novo capítulo.</h2>
         <p>Ter você ao nosso lado já é um presente. Mas, se desejar nos presentear, preparamos uma lista especial de presentes simbólicos que nos ajudarão a realizar esse sonho.</p></div>
-      {previews.length>0&&<div className="product-grid preview-grid">{previews.map(gift=><GiftCard gift={gift} key={gift.id}/>)}</div>}
+      {previews.length>0&&<div className="product-grid preview-grid">{previews.map(({gift,category})=>
+        <div className="gift-preview-item" key={gift.id}><h3>{category.name}</h3><GiftCard gift={gift}/></div>)}</div>}
       <Button to="/presentes">Ver lista completa de presentes</Button>
     </section>}
     <section className="faq section-pad">

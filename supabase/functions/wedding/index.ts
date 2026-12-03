@@ -159,6 +159,7 @@ const asset = z.string().trim().max(500).refine(value => {
 const visual = z.object({
   logo:asset.optional(),monogram:asset.optional(),hero:asset.optional(),hero_alt:short.optional(),
   secondary_one:asset.optional(),secondary_one_alt:short.optional(),secondary_two:asset.optional(),secondary_two_alt:short.optional(),
+  story_photo:asset.optional(),story_photo_alt:short.optional(),
   hero_intro:short.optional(),hero_copy:text.optional(),story:z.string().trim().max(14000).optional(),
   day_copy:text.optional(),gift_intro:text.optional(),timeline:z.record(z.string().regex(/^[0-6]$/),asset).optional(),
 })

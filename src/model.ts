@@ -7,7 +7,7 @@ export type Photo = {id:string;image_url:string;alt_text:string;caption:string|n
 export type Visual = {
   logo?:string; monogram?:string;hero?:string;hero_alt?:string;secondary_one?:string;secondary_one_alt?:string;
   secondary_two?:string;secondary_two_alt?:string;hero_intro?:string;hero_copy?:string;day_copy?:string;
-  gift_intro?:string;story?:string;timeline?:Record<string,string>;
+  gift_intro?:string;story?:string;story_photo?:string;story_photo_alt?:string;timeline?:Record<string,string>;
 }
 export type Settings = {
   groom_name:string;bride_name:string;wedding_date:string;ceremony_time:string|null;timezone:string;venue_name:string;
@@ -55,7 +55,6 @@ export const slugify = (str:string) => normalized(str).replace(/[^a-z0-9]+/g,'-'
 export const displayDate = (value:string, dateStyle:'full'|'long'|'short' = 'long') =>
   new Intl.DateTimeFormat('pt-BR',{dateStyle,timeZone:'America/Sao_Paulo'})
     .format(new Date(value.includes('T')?value:value+'T12:00:00-03:00'))
-export const compactDate = (date:string) => date.split('-').reverse().join('.')
 export const weekday = (date:string) => {
   const text=new Intl.DateTimeFormat('pt-BR',{weekday:'long',timeZone:'America/Sao_Paulo'}).format(new Date(date+'T12:00:00-03:00'))
   return text.charAt(0).toUpperCase()+text.slice(1)

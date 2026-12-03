@@ -182,7 +182,7 @@ export default function AdminSettings({data,reload}:{data:AdminData;reload:()=>P
         <Field label="Retenção de dados após o casamento (dias)"><input type="number" min={30} max={730} required value={settings.retention_days??180} onChange={event=>setSettings({...settings,retention_days:Number(event.target.value)})}/></Field>
       </section>
       <section className="admin-section"><h2>Conteúdo do convite</h2>
-        <div className="admin-media-grid">{([['logo','Assinatura visual'],['monogram','Monograma'],['hero','Foto principal'],['secondary_one','Foto secundária 1'],['secondary_two','Foto secundária 2']] as const).map(([key,label])=>
+        <div className="admin-media-grid">{([['logo','Assinatura visual'],['monogram','Monograma'],['hero','Foto principal'],['secondary_one','Foto secundária 1'],['secondary_two','Foto secundária 2'],['story_photo','Foto da história']] as const).map(([key,label])=>
           <div key={key}><Upload label={label} value={visual[key]??''} onChange={value=>setVisual({[key]:value})}/>
             {key!=='logo'&&key!=='monogram'&&<Field label="Texto alternativo"><input value={visual[(key+'_alt') as keyof Visual] as string??''}
               onChange={event=>setVisual({[key+'_alt']:event.target.value})}/></Field>}</div>)}</div>

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X, ShoppingBag, CalendarDays, MapPin, ArrowUpRight, Copy, Check } from 'lucide-react'
-import { brand, canonical, compactDate, displayDate, errorMessage, type Settings } from './model'
+import { brand, canonical, displayDate, errorMessage, type Settings } from './model'
 import { useStore } from './state'
 
 export const Mark=({src, className='mark'}:{src?:string;className?:string})=><img className={className} src={src || brand.mark} alt="Monograma de Yasmin e Jeremias" />
+export const Signature=({src,loading}:{src?:string;loading?:'lazy'})=>
+  <img className="wedding-signature" src={src||brand.logo} alt="Jeremias e Yasmin" width={867} height={502} loading={loading}/>
 export const Button=({children,to,variant='primary',className=''}:{children:ReactNode;to:string;variant?:string;className?:string})=>
   <Link className={'button '+variant+' '+className} to={to}>{children}</Link>
 export const Field=({label,children,help}:{label:string;children:ReactNode;help?:string})=>
@@ -50,9 +52,7 @@ export function Footer() {
   const {data}=useStore()
   const {settings}=data
   return <footer className="public-footer">
-    <Mark src={settings.visual.monogram}/>
-    <h2>{settings.groom_name} <i>&amp;</i> {settings.bride_name}</h2>
-    <p className="footer-date">{compactDate(settings.wedding_date)}</p>
+    <Signature src={settings.visual.logo} loading="lazy" />
     <p className="footer-quote">O nosso caminho sempre foi um ao encontro do outro.</p>
     <nav aria-label="Atalhos do rodapé">{routes.slice(1).map(([to,label])=><Link key={to} to={to}>{label}</Link>)}<Link to="/privacidade">Privacidade</Link></nav>
     <p className="made-with-love">Feito com amor, para celebrar o nosso amor.</p>

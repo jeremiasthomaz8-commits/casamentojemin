@@ -49,12 +49,15 @@ export function Marketplace() {
   const [query,setQuery]=useState('')
   const [price,setPrice]=useState('')
   const [sort,setSort]=useState('')
-  const gifts=useMemo(()=>{
+  const groups=useMemo(()=>{
     const queryKey=normalized(query.trim())
-    const rows=data.categories.filter(item=>!category||item.slug===category).flatMap(item=>item.gifts)
-      .filter(gift=>normalized(gift.name+' '+gift.description).includes(queryKey))
-      .filter(gift=>price==='under'?gift.price_cents<=20000:price==='middle'?gift.price_cents>20000&&gift.price_cents<=50000:price==='over'?gift.price_cents>50000:true)
-    return sort==='up'?rows.sort((a,b)=>a.price_cents-b.price_cents):sort==='down'?rows.sort((a,b)=>b.price_cents-a.price_cents):rows
+    return data.categories.filter(item=>!category||item.slug===category).map(item=>{
+      const gifts=item.gifts
+        .filter(gift=>normalized(gift.name+' '+gift.description).includes(queryKey))
+        .filter(gift=>price==='under'?gift.price_cents<=20000:price==='middle'?gift.price_cents>20000&&gift.price_cents<=50000:price==='over'?gift.price_cents>50000:true)
+      if(sort)gifts.sort((a,b)=>sort==='up'?a.price_cents-b.price_cents:b.price_cents-a.price_cents)
+      return {...item,gifts}
+    }).filter(item=>item.gifts.length>0)
   },[data.categories,category,query,price,sort])
   return <main className="shop-page" id="conteudo">
     <section className="page-intro"><h1>Lista de presentes</h1><p>{data.settings.visual.gift_intro||giftIntro}</p>
@@ -68,11 +71,13 @@ export function Marketplace() {
           <Field label="Buscar presente"><div className="search"><Search size={18}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Ex.: cafeteira"/></div></Field>
           <Field label="Faixa de preço"><select value={price} onChange={event=>setPrice(event.target.value)}><option value="">Todos os preços</option>
             <option value="under">Até R$ 200</option><option value="middle">De R$ 200 a R$ 500</option><option value="over">Acima de R$ 500</option></select></Field>
-          <Field label="Ordenar por"><select value={sort} onChange={event=>setSort(event.target.value)}><option value="">Ordem da lista</option>
+          <Field label="Ordenar dentro da categoria"><select value={sort} onChange={event=>setSort(event.target.value)}><option value="">Ordem da lista</option>
             <option value="up">Menor preço</option><option value="down">Maior preço</option></select></Field>
         </div>
-        {gifts.length?<div className="product-grid">{gifts.map(gift=><GiftCard key={gift.id} gift={gift}/>)}</div>
-          :<p className="empty" role="status">Nenhum presente encontrado.</p>}
+        {groups.length?groups.map(group=><section key={group.slug} className="gift-category" aria-labelledby={'gift-category-'+group.slug}>
+          <h2 id={'gift-category-'+group.slug}>{group.name}</h2>
+          <div className="product-grid">{group.gifts.map(gift=><GiftCard key={gift.id} gift={gift}/>)}</div>
+        </section>):<p className="empty" role="status">Nenhum presente encontrado.</p>}
       </>}
     </section>
     {cart.length>0&&<div className="sticky-mobile"><Button to="/carrinho"><ShoppingBag size={18}/> Ver carrinho</Button></div>}

@@ -3,7 +3,7 @@ import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigat
 import { api, auth, passwordSetup, RequestError } from './api'
 import { actionLabel, attendanceLabel, cents, confirmedMembers, due, openOrder, verified, type AdminData, type AdminOrder, type Group, type Payment } from './admin-model'
 import AdminSettings, { CatalogManager } from './admin-settings'
-import { Button, Field, Mark, Problem } from './common'
+import { Button, Field, Mark, Problem, Signature } from './common'
 import { brl, canonical, displayDate, errorMessage, normalized, saveFile, statusLabel, type Member } from './model'
 
 type Identity={auth_user_id:string;full_name:string}
@@ -108,7 +108,7 @@ function Dashboard({session}:{session:Session}) {
   if(session.loading)return <main className="empty"><p>Carregando...</p></main>
   if(!session.identity)return <Navigate to="/admin/login" replace/>
   return <div className="admin-layout">
-    <aside className="admin-sidebar"><Mark/><p>Jeremias &amp; Yasmin</p><nav aria-label="Administração">
+    <aside className="admin-sidebar"><Signature src={data?.settings.visual.logo}/><nav aria-label="Administração">
       {nav.map(([to,label])=><NavLink to={to} end={to==='/admin'} key={to}>{label}</NavLink>)}</nav>
       <button className="button outline" onClick={()=>void auth?.auth.signOut()}>Sair</button></aside>
     <main className="admin-main" id="conteudo">
