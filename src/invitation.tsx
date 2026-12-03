@@ -149,7 +149,7 @@ export default function Invitation() {
       <div className="section-heading"><h2>Dúvidas sobre o grande dia.</h2></div>
       {faq.map(([question,answer])=><details key={question}><summary>{question}<ChevronDown size={18}/></summary><p>{answer}</p></details>)}
     </section>
-    <div className="sticky-mobile"><Button to={completed?'/presentes':'/#confirmar-presenca'}>
-      {completed?'Ver lista de presentes':'Confirmar presença'}</Button></div>
+    <div className="sticky-mobile"><Button to="/#confirmar-presenca">
+      {completed?'Ver minha resposta':'Confirmar presença'}</Button></div>
   </main>
 }

@@ -136,7 +136,6 @@ legend{margin:5px 0}
 .problem{color:#8a3026;background:#fff1ec;padding:9px 12px;border-left:3px solid #b35345;margin:12px 0!important}
 .success-icon{color:var(--green);margin:0 auto 15px}
 .rsvp-success{text-align:center}
-.rsvp-success .button-row{justify-content:center}
 .private-link{border-top:1px solid var(--line);padding-top:14px;margin:20px 0;font-size:.89rem}
 .copy-group{min-width:0}
 .rsvp-success .private-link{color:var(--muted)}

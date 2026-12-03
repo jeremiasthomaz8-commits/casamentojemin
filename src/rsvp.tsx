@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { Check, Plus, Trash2 } from 'lucide-react'
@@ -40,6 +40,10 @@ export default function Rsvp() {
   const members=state.family==='many'?state.members:[]
   const confirmed=Number(state.attendance_status==='yes')+members.filter(member=>member.attendance_status==='yes').length
   const saved=success ?? (guest?.attendance_status==='unreported'?null:guest?.attendance_status)
+  useEffect(()=>{
+    if(success) heading.current?.focus()
+  },[success])
+
   function navigate(next:number) {
     setError('');setStep(next);requestAnimationFrame(()=>heading.current?.focus())
   }
@@ -75,13 +79,14 @@ export default function Rsvp() {
     const people=guest?.rsvp_members.filter(member=>member.attendance_status==='yes') ?? []
     return <div className="rsvp-panel rsvp-success" role="status">
       <Check className="success-icon" size={38} strokeWidth={1.2}/>
-      <h3>{saved==='yes'?'Presença confirmada!':'Recebemos sua resposta!'}</h3>
+      <h3 ref={heading} tabIndex={-1}>{saved==='yes'?'Confirmação registrada!':'Resposta registrada!'}</h3>
       <p>{saved==='yes'?'Estamos muito felizes por ter você com a gente nesse dia tão especial. Obrigado por fazer parte da nossa história!'
         :'Vamos sentir a sua falta. Obrigado por nos avisar e por fazer parte da nossa história!'}</p>
       {people.length>0&&<p><strong>{people.length} {people.length===1?'pessoa confirmada':'pessoas confirmadas'}</strong><br/>{people.map(member=>member.full_name).join(', ')}</p>}
-      <div className="button-row"><Button to="/presentes">Conhecer a lista de presentes</Button><Button to="/" variant="outline">Voltar ao convite</Button></div>
+      <p>Presentear é opcional.</p>
+      <Button to="/#conteudo">Voltar ao convite</Button>
       <PrivateLink/>
-      <button className="text-button" type="button" onClick={()=>{forget();setSuccess(null);requestKey.current=undefined;reset();navigate(0)}}>Preencher outra confirmação</button>
+      <button className="text-button" type="button" onClick={()=>{forget();setSuccess(null);setChallenge('');requestKey.current=undefined;reset();navigate(0)}}>Preencher outra confirmação</button>
     </div>
   }
   return <form className="rsvp-panel" onSubmit={handleSubmit(values=>step===2?submit(values):next())} noValidate>
@@ -130,6 +135,7 @@ export default function Rsvp() {
           {members.map((member,index)=><li key={index}><strong>{member.full_name}</strong><span>{member.attendance_status==='yes'?'Confirmado':'Não comparecerá'}</span></li>)}
         </ul>
         <p className="rsvp-count">{confirmed} {confirmed===1?'pessoa confirmada':'pessoas confirmadas'}</p>
+        <p className="muted">Presentear é opcional.</p>
         <Field label="Deixe uma mensagem para os noivos (opcional)"><textarea rows={3} maxLength={1000} {...register('guest_message')}/></Field>
         <label className="choice consent"><input type="checkbox" {...register('consent')}/><span>Li o <Link to="/privacidade" target="_blank">aviso de privacidade</Link> e estou ciente de que os dados serão usados para organizar o casamento.</span></label>
         {online?<Challenge key={challengeKey} action="rsvp" onToken={setChallenge}/>:<Problem message="O formulário está temporariamente indisponível. Tente novamente mais tarde."/>}
@@ -138,7 +144,7 @@ export default function Rsvp() {
       <div className="button-row step-actions">
         {step>0&&<button className="button outline" type="button" onClick={()=>navigate(step-1)} disabled={saving}>Voltar</button>}
         <button className="button primary" type="submit" disabled={saving || step===2&&(!online||!challenge)}>
-          {saving?'Estamos salvando sua confirmação.':step===2?'Confirmar presença':'Continuar'}
+          {saving?'Salvando sua resposta…':step===2?(state.attendance_status==='yes'?'Confirmar presença':'Registrar resposta'):'Continuar'}
         </button>
       </div>
     </>}
