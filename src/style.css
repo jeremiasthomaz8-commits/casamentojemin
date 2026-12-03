@@ -244,9 +244,12 @@ details p{margin:0 0 16px;color:var(--muted)}
 .admin-row h2{margin-bottom:0}
 .admin-filters{grid-template-columns:1fr 1fr}
 .indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}
-.indicators article{min-height:112px}
+.indicators article{display:grid;grid-template-rows:1fr auto;row-gap:5px;min-height:112px}
 .indicators p{font-size:.88rem;color:var(--muted)}
-.indicators strong{display:block;font:300 2.1rem var(--display);margin-top:5px}
+.indicators strong{align-self:start;font:300 2.1rem/1.15 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@supports (grid-template-rows:subgrid){
+  .indicators article{grid-row:span 2;grid-template-rows:subgrid}
+}
 .admin-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chart>div{display:grid;grid-template-columns:90px minmax(15px,1fr) auto;gap:8px;align-items:center;margin:7px 0;font-size:.84rem}
 .chart>div>div{height:10px;background:#e7ebe4}
