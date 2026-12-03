@@ -164,7 +164,7 @@ details p{margin:0 0 16px;color:var(--muted)}
 .footer-inner{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,76px)}
 .footer-inner .wedding-signature{width:clamp(150px,16vw,198px);max-width:100%}
 .footer-details{display:grid;justify-items:end;gap:3px;min-width:0;text-align:right}
-.footer-quote{max-width:35ch;font:300 clamp(1.15rem,2vw,1.6rem)/1.35 var(--display)}
+.footer-quote{max-width:35ch;font:300 clamp(1.15rem,2vw,1.6rem)/1.35 var(--display);text-wrap:balance}
 .public-footer nav{display:flex;justify-content:flex-end;gap:0 clamp(12px,2vw,24px);flex-wrap:wrap;font-size:.91rem}
 .public-footer nav a{display:flex;align-items:center;min-height:44px}
 .made-with-love{font-size:.82rem;color:#425961}
@@ -358,8 +358,9 @@ td .status-chip{white-space:nowrap}
   .cart-row strong{font-size:.87rem}
 }
 @media(max-width:620px){
+  .public-footer{padding-block:18px}
   .footer-inner{grid-template-columns:1fr;gap:13px}
-  .footer-inner .wedding-signature{width:min(100%,168px)}
+  .footer-inner .wedding-signature{width:min(100%,154px)}
   .footer-details{justify-items:start;text-align:left}
   .public-footer nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,360px);gap:0 16px}
 }
