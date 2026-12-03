@@ -40,7 +40,7 @@ export const milestones = [
   ['Junho de 2026','O início do nosso namoro.'],['20 de março de 2027','O começo do nosso para sempre.'],
 ]
 export const defaults:PublicData = {
-  settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-20',ceremony_time:null,timezone:'America/Sao_Paulo',
+  settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-20',ceremony_time:'09:00:00',timezone:'America/Sao_Paulo',
     venue_name:'Gaúcho Grill e Pizza',city:'Jundiaí — SP',venue_address:null,maps_url:null,rsvp_deadline:null,
     rsvp_enabled:true,gifts_enabled:true,dress_code:null,parking:null,additional_information:null,visual:{}},
   gallery:[],categories:catalog,checkout:false,rsvp:true,
@@ -55,6 +55,7 @@ export const slugify = (str:string) => normalized(str).replace(/[^a-z0-9]+/g,'-'
 export const displayDate = (value:string, dateStyle:'full'|'long'|'short' = 'long') =>
   new Intl.DateTimeFormat('pt-BR',{dateStyle,timeZone:'America/Sao_Paulo'})
     .format(new Date(value.includes('T')?value:value+'T12:00:00-03:00'))
+export const displayTime = (value:string|null) => value?.slice(0,5).replace(':','h')
 export const weekday = (date:string) => {
   const text=new Intl.DateTimeFormat('pt-BR',{weekday:'long',timeZone:'America/Sao_Paulo'}).format(new Date(date+'T12:00:00-03:00'))
   return text.charAt(0).toUpperCase()+text.slice(1)

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CalendarPlus, ChevronDown, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Facts, Modal, OutsideLink, Signature } from './common'
-import { addCalendar, brand, dayCopy, displayDate, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
+import { addCalendar, brand, dayCopy, displayDate, displayTime, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
 import Rsvp from './rsvp'
 import { GiftCard } from './shop'
 import { useStore } from './state'
@@ -67,7 +67,7 @@ export default function Invitation() {
   const paragraphs=v.story?.split(/\n\s*\n/).filter(Boolean) ?? story
   const facts=[
     ['Data',displayDate(settings.wedding_date)],['Dia da semana',weekday(settings.wedding_date)],
-    ['Local',settings.venue_name],['Cidade',settings.city],['Horário da cerimônia',settings.ceremony_time?.slice(0,5)],
+    ['Local',settings.venue_name],['Cidade',settings.city],['Horário da cerimônia',displayTime(settings.ceremony_time)],
     ['Endereço',settings.venue_address],['Estacionamento',settings.parking],['Traje sugerido',settings.dress_code],
     ['Orientações',settings.additional_information],
   ]

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, ShoppingBag, CalendarDays, MapPin, ArrowUpRight, Copy, Check } from 'lucide-react'
-import { brand, canonical, displayDate, errorMessage, type Settings } from './model'
+import { Menu, X, ShoppingBag, CalendarDays, Clock3, MapPin, ArrowUpRight, Copy, Check } from 'lucide-react'
+import { brand, canonical, displayDate, displayTime, errorMessage, type Settings } from './model'
 import { useStore } from './state'
 
 export const Mark=({src, className='mark'}:{src?:string;className?:string})=><img className={className} src={src || brand.mark} alt="Monograma de Yasmin e Jeremias" />
@@ -45,8 +45,15 @@ export function ScrollToRoute() {
   return null
 }
 export function Facts({settings}:{settings:Settings}) {
-  return <div className="facts"><span><CalendarDays size={20}/>{displayDate(settings.wedding_date)}</span>
-    <span><MapPin size={20}/>{settings.venue_name}</span><span>{settings.city}</span></div>
+  return <div className="facts">
+    <div className="facts-group">
+      <span><CalendarDays size={20}/>{displayDate(settings.wedding_date)}</span>
+      {settings.ceremony_time&&<span><Clock3 size={20}/><time dateTime={settings.ceremony_time}>{displayTime(settings.ceremony_time)}</time></span>}
+    </div>
+    <div className="facts-group">
+      <span><MapPin size={20}/>{settings.venue_name}</span><span>{settings.city}</span>
+    </div>
+  </div>
 }
 export function Footer() {
   const {data}=useStore()
