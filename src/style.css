@@ -42,7 +42,7 @@ small{font-size:.875rem}
 .menu-toggle,.mobile-menu-rsvp,.sticky-mobile{display:none}
 .hero{max-width:1510px;margin:0 auto;display:grid;grid-template-columns:minmax(270px,.72fr) minmax(0,1.28fr);gap:clamp(31px,5vw,86px);align-items:center;padding:clamp(40px,5vw,80px) clamp(24px,6vw,100px)}
 .hero-content{min-width:0}
-.hero-intro{color:var(--muted);font-family:var(--display);font-size:clamp(1rem,1.6vw,1.25rem);margin-bottom:16px}
+.hero-intro{font-size:clamp(1.2rem,1.9vw,1.5rem);line-height:1.25;margin-bottom:10px;color:var(--muted)}
 .wedding-signature{display:block;width:100%;height:auto}
 .hero h1{width:min(100%,405px);margin:0 0 22px}
 .hero-copy{max-width:24rem;color:var(--muted);font-size:1.025rem;line-height:1.58}
@@ -298,7 +298,6 @@ td .status-chip{white-space:nowrap}
   .desktop-rsvp{display:none}.menu-toggle{display:inline-flex}
   .hero{grid-template-columns:minmax(0,1fr);gap:25px;padding:30px 20px 35px;max-width:680px}
   .hero-content{text-align:center}
-  .hero-intro{margin-bottom:12px}
   .hero h1{width:clamp(200px,57vw,320px);margin:0 auto 15px}
   .hero-copy{margin:auto;font-size:.97rem}
   .hero-actions{justify-content:center;margin-top:16px}
@@ -335,7 +334,6 @@ td .status-chip{white-space:nowrap}
   .admin-charts{grid-template-columns:1fr;gap:0}
 }
 @media(max-width:420px){
-  .hero-intro{font-size:.85rem}
   .hero-actions{gap:6px 16px}
   .timeline li{grid-template-columns:minmax(0,1fr);gap:3px}
   .form-grid{grid-template-columns:1fr}

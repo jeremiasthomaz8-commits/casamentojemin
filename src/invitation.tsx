@@ -76,8 +76,8 @@ export default function Invitation() {
   return <main id="conteudo">
     <section className="hero" aria-labelledby="title">
       <div className="hero-content">
-        <p className="hero-intro">{v.hero_intro||'O amor sempre soube o caminho.'}</p>
         <h1 id="title"><Signature src={v.logo}/></h1>
+        <h2 className="hero-intro">{v.hero_intro||'O amor sempre soube o caminho.'}</h2>
         <p className="hero-copy">{v.hero_copy||heroCopy}</p>
         <div className="hero-actions"><Button to="/#confirmar-presenca">Confirmar minha presença</Button>
           {settings.gifts_enabled&&<Button to="/#lista-de-presentes" variant="outline">Ver lista de presentes</Button>}
