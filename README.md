@@ -62,7 +62,7 @@ Supabase supplies the project URL and backend and frontend keys to hosted Edge F
 
 ## Publish the frontend
 
-Build with `npm run build` and publish `dist/` to an HTTPS static host with SPA fallback. Cloudflare Pages and Netlify consume the included `_redirects` and `_headers`. If using a host with different conventions, configure route fallback and reproduce the provided security and no-index headers before sharing. The CSP assumes the standard `*.supabase.co` API origin. Update the header for a dedicated API custom domain or local Supabase host if using those. Keep preview host origins outside production unless they are explicitly intended to access the same backend.
+Build with `npm run build` and publish `dist/` to an HTTPS static host with SPA fallback. The included `vercel.json` serves the app shell on guest and administration routes on Vercel. Cloudflare Pages and Netlify consume the included `_redirects` and `_headers`. If using a host with different conventions, configure route fallback and reproduce the provided security and no-index headers before sharing. The CSP assumes the standard `*.supabase.co` API origin. Update the header for a dedicated API custom domain or local Supabase host if using those. Keep preview host origins outside production unless they are explicitly intended to access the same backend.
 
 Confirm that direct visits to `/presentes`, `/pagamento`, `/agradecimento` and `/admin/login` load. Inspect the Open Graph image at `/brand/og.png` and the invitation preview in WhatsApp. The frontend does not link to administration from guest pages.
 
