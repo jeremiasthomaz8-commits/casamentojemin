@@ -59,10 +59,14 @@ export function Footer() {
   const {data}=useStore()
   const {settings}=data
   return <footer className="public-footer">
-    <Signature src={settings.visual.logo} loading="lazy" />
-    <p className="footer-quote">O nosso caminho sempre foi um ao encontro do outro.</p>
-    <nav aria-label="Atalhos do rodapé">{routes.slice(1).map(([to,label])=><Link key={to} to={to}>{label}</Link>)}<Link to="/privacidade">Privacidade</Link></nav>
-    <p className="made-with-love">Feito com amor, para celebrar o nosso amor.</p>
+    <div className="footer-inner">
+      <Signature src={settings.visual.logo} loading="lazy" />
+      <div className="footer-details">
+        <p className="footer-quote">O nosso caminho sempre foi um ao encontro do outro.</p>
+        <nav aria-label="Atalhos do rodapé">{routes.slice(1).map(([to,label])=><Link key={to} to={to}>{label}</Link>)}<Link to="/privacidade">Privacidade</Link></nav>
+        <p className="made-with-love">Feito com amor, para celebrar o nosso amor.</p>
+      </div>
+    </div>
   </footer>
 }
 export function CopyButton({value,label='Copiar link privado'}:{value:string;label?:string}) {

@@ -160,10 +160,13 @@ summary{display:flex;justify-content:space-between;gap:12px;align-items:center;m
 summary::-webkit-details-marker{display:none}
 details[open] summary svg{transform:rotate(180deg)}
 details p{margin:0 0 16px;color:var(--muted)}
-.public-footer{background:var(--mist);text-align:center;padding:47px 20px 30px;border-top:1px solid var(--line)}
-.public-footer .wedding-signature{width:clamp(205px,24vw,300px);margin:auto auto 18px}
-.footer-quote{font:300 clamp(1.1rem,2.1vw,1.45rem)/1.45 var(--display);margin:11px 0 16px}
-.public-footer nav{display:flex;justify-content:center;gap:8px 23px;flex-wrap:wrap;margin-bottom:17px;font-size:.9rem}
+.public-footer{background:var(--mist);border-top:1px solid #a5bac5;padding:clamp(20px,2.7vw,36px) clamp(22px,5vw,72px)}
+.footer-inner{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,76px)}
+.footer-inner .wedding-signature{width:clamp(150px,16vw,198px);max-width:100%}
+.footer-details{display:grid;justify-items:end;gap:3px;min-width:0;text-align:right}
+.footer-quote{max-width:35ch;font:300 clamp(1.15rem,2vw,1.6rem)/1.35 var(--display)}
+.public-footer nav{display:flex;justify-content:flex-end;gap:0 clamp(12px,2vw,24px);flex-wrap:wrap;font-size:.91rem}
+.public-footer nav a{display:flex;align-items:center;min-height:44px}
 .made-with-love{font-size:.82rem;color:#425961}
 .content-wrap{max-width:1420px;margin:auto;padding:0 clamp(16px,5vw,67px)}
 .page-intro{padding:clamp(43px,6vw,83px) 18px 38px;text-align:center;background:var(--mineral)}
@@ -353,6 +356,12 @@ td .status-chip{white-space:nowrap}
   .product-actions .button{width:100%;font-size:.78rem}
   .admin-top span{max-width:110px;text-align:right;overflow-wrap:anywhere}
   .cart-row strong{font-size:.87rem}
+}
+@media(max-width:620px){
+  .footer-inner{grid-template-columns:1fr;gap:13px}
+  .footer-inner .wedding-signature{width:min(100%,168px)}
+  .footer-details{justify-items:start;text-align:left}
+  .public-footer nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,360px);gap:0 16px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
