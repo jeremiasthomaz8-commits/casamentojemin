@@ -3,13 +3,16 @@ import { createClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL as string|undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string|undefined
 export const configured=Boolean(url && key)
-export const passwordRecovery=new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery'
+const fragment=new URLSearchParams(window.location.hash.slice(1))
+export const passwordSetup=['recovery','invite'].includes(fragment.get('type')??'') && fragment.has('access_token')
+if(passwordSetup && location.pathname!=='/admin/login'){
+  history.replaceState(history.state,'','/admin/login'+location.hash)
+}
 export const auth = url && key ? createClient(url,key,{
   auth:{persistSession:true,storage:window.sessionStorage,autoRefreshToken:true,flowType:'implicit'},
 }) : null
 
 const guestKey='jemin.guest'
-const fragment=new URLSearchParams(window.location.hash.slice(1))
 const recovery=fragment.get('chave')
 if (recovery && /^[a-f0-9]{64}$/.test(recovery)) {
   sessionStorage.setItem(guestKey,recovery)

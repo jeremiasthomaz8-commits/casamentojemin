@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
-import { api, auth, passwordRecovery, RequestError } from './api'
+import { api, auth, passwordSetup, RequestError } from './api'
 import { actionLabel, attendanceLabel, cents, confirmedMembers, due, openOrder, verified, type AdminData, type AdminOrder, type Group, type Payment } from './admin-model'
 import AdminSettings, { CatalogManager } from './admin-settings'
 import { Button, Field, Mark, Problem } from './common'
@@ -14,7 +14,7 @@ function Login({session}:{session:Session}) {
   const navigate=useNavigate()
   const [email,setEmail]=useState('')
   const [password,setPassword]=useState('')
-  const [mode,setMode]=useState<'signIn'|'reset'|'recovery'|'mfa'>(()=>passwordRecovery?'recovery':'signIn')
+  const [mode,setMode]=useState<'signIn'|'reset'|'recovery'|'mfa'>(()=>passwordSetup?'recovery':'signIn')
   const [factor,setFactor]=useState('')
   const [pin,setPin]=useState('')
   const [busy,setBusy]=useState(false)
@@ -44,12 +44,13 @@ function Login({session}:{session:Session}) {
     setBusy(true);setError('');setMessage('')
     try {
       if(mode==='reset'){
-        await auth.auth.resetPasswordForEmail(email,{redirectTo:new URL('/admin/login',canonical).href})
-        setMessage('Se o e-mail estiver autorizado, você receberá um link para redefinir sua senha.')
+        const {error}=await auth.auth.resetPasswordForEmail(email,{redirectTo:new URL('/admin/login',canonical).href})
+        if(error)throw new Error('Não foi possível solicitar o link agora. Tente novamente em alguns minutos.')
+        setMessage('Se já houver uma conta ativa para esse e-mail, você receberá o link de recuperação.')
       } else if(mode==='recovery'){
         const result=await auth.auth.updateUser({password})
-        if(result.error)throw new Error('Não foi possível atualizar a senha. Abra um novo link de recuperação.')
-        await auth.auth.signOut();setMode('signIn');setPassword('');setMessage('Senha atualizada. Entre novamente.')
+        if(result.error)throw new Error('Não foi possível definir a senha. Abra seu link de ativação ou recuperação e tente novamente.')
+        await auth.auth.signOut();setMode('signIn');setPassword('');setMessage('Senha definida. Entre com seu e-mail e a nova senha.')
       } else if(mode==='mfa'){
         const result=await auth.auth.mfa.challengeAndVerify({factorId:factor,code:pin})
         if(result.error)throw new Error('Confira o código de autenticação e tente novamente.')
@@ -70,7 +71,8 @@ function Login({session}:{session:Session}) {
   }
   if(session.identity&&mode==='signIn'&&!busy)return <Navigate to="/admin" replace/>
   return <main className="login-page"><form className="login-card" onSubmit={submit}>
-    <Mark/><h1>{mode==='reset'?'Recuperar senha':mode==='recovery'?'Definir nova senha':mode==='mfa'?'Verificação em duas etapas':'Administração'}</h1>
+    <Mark/><h1>{mode==='reset'?'Recuperar senha':mode==='recovery'?'Definir senha':mode==='mfa'?'Verificação em duas etapas':'Administração'}</h1>
+    {mode==='reset'&&<p>Para o primeiro acesso, use o link de ativação da sua conta.</p>}
     {mode!=='mfa'&&mode!=='recovery'&&<Field label="E-mail"><input type="email" autoComplete="username" required value={email} onChange={event=>setEmail(event.target.value)}/></Field>}
     {(mode==='signIn'||mode==='recovery')&&<Field label={mode==='recovery'?'Nova senha':'Senha'}><input type="password" autoComplete={mode==='recovery'?'new-password':'current-password'}
       required minLength={mode==='recovery'?12:1} value={password} onChange={event=>setPassword(event.target.value)}/></Field>}

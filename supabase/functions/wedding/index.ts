@@ -6,7 +6,10 @@ import { z, id, short, text, slug, publicGroup, groupAdmin, orderInput, reportIn
 const url = Deno.env.get('SUPABASE_URL')!
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default
 const publicKey = Deno.env.get('SUPABASE_ANON_KEY') ?? JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}').default
-const origins = (Deno.env.get('APP_ORIGINS') ?? '').split(',').map(value => value.trim()).filter(Boolean)
+const productionOrigins = url === 'https://pxxkgisdtpiwzvaatabx.supabase.co'
+  ? 'https://casamentojemin.jeremiasthomaz.com,https://casamentojemin.vercel.app'
+  : ''
+const origins = (Deno.env.get('APP_ORIGINS') ?? productionOrigins).split(',').map(value => value.trim()).filter(Boolean)
 const secret = Deno.env.get('GUEST_TOKEN_SECRET') ?? ''
 const challengeSecret = Deno.env.get('TURNSTILE_SECRET_KEY') ?? ''
 const allowedHosts = origins.map(origin => new URL(origin).hostname)
