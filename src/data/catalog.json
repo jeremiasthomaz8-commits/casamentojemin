@@ -1,0 +1,476 @@
+[
+  {
+    "slug": "eletroportateis-de-cozinha",
+    "name": "Eletroportáteis de cozinha",
+    "display_order": 0,
+    "gifts": [
+      {
+        "id": "chaleira-eletrica",
+        "slug": "chaleira-eletrica",
+        "name": "Chaleira elétrica",
+        "price_cents": 15000,
+        "image_url": "/gifts/01.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "sanduicheira-e-grill",
+        "slug": "sanduicheira-e-grill",
+        "name": "Sanduicheira e grill",
+        "price_cents": 17500,
+        "image_url": "/gifts/02.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "liquidificador",
+        "slug": "liquidificador",
+        "name": "Liquidificador",
+        "price_cents": 25000,
+        "image_url": "/gifts/03.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "mixer-de-mao",
+        "slug": "mixer-de-mao",
+        "name": "Mixer de mão",
+        "price_cents": 27500,
+        "image_url": "/gifts/04.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "cafeteira-de-capsulas",
+        "slug": "cafeteira-de-capsulas",
+        "name": "Cafeteira de cápsulas",
+        "price_cents": 45000,
+        "image_url": "/gifts/05.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "panela-de-pressao-eletrica",
+        "slug": "panela-de-pressao-eletrica",
+        "name": "Panela de pressão elétrica",
+        "price_cents": 55000,
+        "image_url": "/gifts/06.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "air-fryer",
+        "slug": "air-fryer",
+        "name": "Air fryer",
+        "price_cents": 65000,
+        "image_url": "/gifts/07.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "batedeira-planetaria",
+        "slug": "batedeira-planetaria",
+        "name": "Batedeira planetária",
+        "price_cents": 85000,
+        "image_url": "/gifts/08.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "slug": "utensilios-e-mesa-posta",
+    "name": "Utensílios e mesa posta",
+    "display_order": 1,
+    "gifts": [
+      {
+        "id": "jogo-de-panos-de-prato",
+        "slug": "jogo-de-panos-de-prato",
+        "name": "Jogo de panos de prato",
+        "price_cents": 7500,
+        "image_url": "/gifts/09.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "jogo-de-copos",
+        "slug": "jogo-de-copos",
+        "name": "Jogo de copos",
+        "price_cents": 10000,
+        "image_url": "/gifts/10.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "potes-hermeticos-de-vidro",
+        "slug": "potes-hermeticos-de-vidro",
+        "name": "Potes herméticos de vidro",
+        "price_cents": 12500,
+        "image_url": "/gifts/11.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "jogo-de-tacas",
+        "slug": "jogo-de-tacas",
+        "name": "Jogo de taças",
+        "price_cents": 15000,
+        "image_url": "/gifts/12.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "conjunto-de-travessas",
+        "slug": "conjunto-de-travessas",
+        "name": "Conjunto de travessas",
+        "price_cents": 22500,
+        "image_url": "/gifts/13.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "faqueiro-de-inox",
+        "slug": "faqueiro-de-inox",
+        "name": "Faqueiro de inox",
+        "price_cents": 35000,
+        "image_url": "/gifts/14.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "aparelho-de-jantar",
+        "slug": "aparelho-de-jantar",
+        "name": "Aparelho de jantar",
+        "price_cents": 50000,
+        "image_url": "/gifts/15.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "jogo-de-panelas",
+        "slug": "jogo-de-panelas",
+        "name": "Jogo de panelas",
+        "price_cents": 75000,
+        "image_url": "/gifts/16.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "slug": "cama-banho-e-decoracao",
+    "name": "Cama, banho e decoração",
+    "display_order": 2,
+    "gifts": [
+      {
+        "id": "jogo-de-toalhas-de-rosto",
+        "slug": "jogo-de-toalhas-de-rosto",
+        "name": "Jogo de toalhas de rosto",
+        "price_cents": 7500,
+        "image_url": "/gifts/17.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "par-de-travesseiros",
+        "slug": "par-de-travesseiros",
+        "name": "Par de travesseiros",
+        "price_cents": 15000,
+        "image_url": "/gifts/18.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "manta-para-sofa",
+        "slug": "manta-para-sofa",
+        "name": "Manta para sofá",
+        "price_cents": 17500,
+        "image_url": "/gifts/19.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "jogo-de-toalhas-de-banho",
+        "slug": "jogo-de-toalhas-de-banho",
+        "name": "Jogo de toalhas de banho",
+        "price_cents": 22500,
+        "image_url": "/gifts/20.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "jogo-de-lencois-de-casal",
+        "slug": "jogo-de-lencois-de-casal",
+        "name": "Jogo de lençóis de casal",
+        "price_cents": 30000,
+        "image_url": "/gifts/21.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "kit-de-roupoes-para-o-casal",
+        "slug": "kit-de-roupoes-para-o-casal",
+        "name": "Kit de roupões para o casal",
+        "price_cents": 35000,
+        "image_url": "/gifts/22.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "edredom-de-casal",
+        "slug": "edredom-de-casal",
+        "name": "Edredom de casal",
+        "price_cents": 40000,
+        "image_url": "/gifts/23.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "tapete-para-sala",
+        "slug": "tapete-para-sala",
+        "name": "Tapete para sala",
+        "price_cents": 45000,
+        "image_url": "/gifts/24.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "slug": "moveis-e-eletrodomesticos",
+    "name": "Móveis e eletrodomésticos",
+    "display_order": 3,
+    "gifts": [
+      {
+        "id": "aspirador-de-po-vertical",
+        "slug": "aspirador-de-po-vertical",
+        "name": "Aspirador de pó vertical",
+        "price_cents": 45000,
+        "image_url": "/gifts/25.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "micro-ondas",
+        "slug": "micro-ondas",
+        "name": "Micro-ondas",
+        "price_cents": 75000,
+        "image_url": "/gifts/26.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "robo-aspirador",
+        "slug": "robo-aspirador",
+        "name": "Robô aspirador",
+        "price_cents": 100000,
+        "image_url": "/gifts/27.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "smart-tv",
+        "slug": "smart-tv",
+        "name": "Smart TV",
+        "price_cents": 200000,
+        "image_url": "/gifts/28.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "mesa-de-jantar-com-cadeiras",
+        "slug": "mesa-de-jantar-com-cadeiras",
+        "name": "Mesa de jantar com cadeiras",
+        "price_cents": 225000,
+        "image_url": "/gifts/29.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "sofa",
+        "slug": "sofa",
+        "name": "Sofá",
+        "price_cents": 250000,
+        "image_url": "/gifts/30.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "maquina-de-lavar-roupas",
+        "slug": "maquina-de-lavar-roupas",
+        "name": "Máquina de lavar roupas",
+        "price_cents": 275000,
+        "image_url": "/gifts/31.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "geladeira",
+        "slug": "geladeira",
+        "name": "Geladeira",
+        "price_cents": 325000,
+        "image_url": "/gifts/32.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "slug": "presentes-e-experiencias-para-o-casal",
+    "name": "Presentes e experiências para o casal",
+    "display_order": 4,
+    "gifts": [
+      {
+        "id": "noite-de-pizza-para-dois",
+        "slug": "noite-de-pizza-para-dois",
+        "name": "Noite de pizza para dois",
+        "price_cents": 10000,
+        "image_url": "/gifts/33.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "cinema-para-dois",
+        "slug": "cinema-para-dois",
+        "name": "Cinema para dois",
+        "price_cents": 12500,
+        "image_url": "/gifts/34.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "dia-de-jogos-para-o-noivo",
+        "slug": "dia-de-jogos-para-o-noivo",
+        "name": "Dia de jogos para o noivo",
+        "price_cents": 17500,
+        "image_url": "/gifts/35.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "jantar-romantico-para-dois",
+        "slug": "jantar-romantico-para-dois",
+        "name": "Jantar romântico para dois",
+        "price_cents": 35000,
+        "image_url": "/gifts/36.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "massagem-relaxante-para-o-casal",
+        "slug": "massagem-relaxante-para-o-casal",
+        "name": "Massagem relaxante para o casal",
+        "price_cents": 42500,
+        "image_url": "/gifts/37.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "roupas-novas-para-o-casal",
+        "slug": "roupas-novas-para-o-casal",
+        "name": "Roupas novas para o casal",
+        "price_cents": 50000,
+        "image_url": "/gifts/38.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "dia-de-beleza-para-a-noiva",
+        "slug": "dia-de-beleza-para-a-noiva",
+        "name": "Dia de beleza para a noiva",
+        "price_cents": 65000,
+        "image_url": "/gifts/39.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "ingressos-para-um-show-a-dois",
+        "slug": "ingressos-para-um-show-a-dois",
+        "name": "Ingressos para um show a dois",
+        "price_cents": 75000,
+        "image_url": "/gifts/40.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "slug": "lua-de-mel",
+    "name": "Lua de mel",
+    "display_order": 5,
+    "gifts": [
+      {
+        "id": "cafe-da-manha-na-lua-de-mel",
+        "slug": "cafe-da-manha-na-lua-de-mel",
+        "name": "Café da manhã na lua de mel",
+        "price_cents": 15000,
+        "image_url": "/gifts/41.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "passeio-guiado-para-dois",
+        "slug": "passeio-guiado-para-dois",
+        "name": "Passeio guiado para dois",
+        "price_cents": 25000,
+        "image_url": "/gifts/42.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "passeio-de-barco-para-o-casal",
+        "slug": "passeio-de-barco-para-o-casal",
+        "name": "Passeio de barco para o casal",
+        "price_cents": 35000,
+        "image_url": "/gifts/43.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "mala-de-viagem",
+        "slug": "mala-de-viagem",
+        "name": "Mala de viagem",
+        "price_cents": 45000,
+        "image_url": "/gifts/44.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "incentivo-a-lua-de-mel",
+        "slug": "incentivo-a-lua-de-mel",
+        "name": "Incentivo à lua de mel",
+        "price_cents": 50000,
+        "image_url": "/gifts/45.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "diaria-de-hotel-na-lua-de-mel",
+        "slug": "diaria-de-hotel-na-lua-de-mel",
+        "name": "Diária de hotel na lua de mel",
+        "price_cents": 70000,
+        "image_url": "/gifts/46.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "ensaio-fotografico-na-lua-de-mel",
+        "slug": "ensaio-fotografico-na-lua-de-mel",
+        "name": "Ensaio fotográfico na lua de mel",
+        "price_cents": 80000,
+        "image_url": "/gifts/47.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      },
+      {
+        "id": "cota-para-as-passagens-da-lua-de-mel",
+        "slug": "cota-para-as-passagens-da-lua-de-mel",
+        "name": "Cota para as passagens da lua de mel",
+        "price_cents": 125000,
+        "image_url": "/gifts/48.webp",
+        "description": "Presente simbólico para celebrar o nosso casamento.",
+        "available": true
+      }
+    ]
+  }
+]

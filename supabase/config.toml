@@ -1,0 +1,13 @@
+project_id = "jemin-wedding"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/admin/login"]
+enable_signup = false
+jwt_expiry = 900
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[functions.wedding]
+verify_jwt = false
