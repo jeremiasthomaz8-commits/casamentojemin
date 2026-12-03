@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { CalendarPlus, ChevronDown, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Facts, Modal, OutsideLink, Signature } from './common'
-import { addCalendar, brand, dayCopy, displayDate, displayTime, giftIntro, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
+import { addCalendar, brand, dayCopy, displayDate, displayTime, giftIntro, heroCopy, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
 import Rsvp from './rsvp'
 import { GiftCategories } from './shop'
 import { useStore } from './state'
+import WeddingTimeline from './timeline'
 
 function Countdown({settings}:{settings:Settings}) {
   const target=weddingTarget(settings)
@@ -110,18 +111,7 @@ export default function Invitation() {
           </p>)}
         </article>
       </div>
-      <section className="timeline-panel" aria-labelledby="timeline-title">
-        <h2 id="timeline-title">O nosso caminho até aqui.</h2>
-        <ol className="timeline">
-          {milestones.map(([date,description],index)=><li key={date}>
-            <span className="timeline-date">{index===6?displayDate(settings.wedding_date):date}</span>
-            <div className="timeline-entry">
-              <h3>{description}</h3>
-              {v.timeline?.[index]&&<img src={v.timeline[index]} loading="lazy" decoding="async" alt="Jeremias e Yasmin neste momento da história"/>}
-            </div>
-          </li>)}
-        </ol>
-      </section>
+      <WeddingTimeline settings={settings}/>
     </section>
     <Gallery photos={data.gallery}/>
     <section className="event section-pad" id="o-grande-dia">

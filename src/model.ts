@@ -35,10 +35,14 @@ export const giftIntro = 'Ter vocês com a gente nesse dia já é um presente. S
 export const heroCopy = 'Uma história de amizade, reencontros e amor. Agora, queremos celebrar o nosso para sempre ao lado de pessoas especiais como você.'
 export const dayCopy = 'Estamos preparando cada detalhe com muito carinho e queremos você ao nosso lado para celebrar esse momento tão especial.'
 export const milestones = [
-  ['2016','Onde tudo começou.'],['2019','Caminhos diferentes.'],['2022','O nosso reencontro.'],
-  ['2023','Nosso primeiro encontro.'],['Fevereiro de 2026','A vida nos aproximou novamente.'],
-  ['Junho de 2026','O início do nosso namoro.'],['20 de março de 2027','O começo do nosso para sempre.'],
-]
+  ['2016','Onde tudo começou.','Entre corredores da escola, brincadeiras e conversas, nasceu uma grande amizade.'],
+  ['2019','Caminhos diferentes.','Ficamos quase três anos sem contato.'],
+  ['2022','O nosso reencontro.','Após a pandemia, o destino nos colocou novamente na mesma sala de aula.'],
+  ['2023','Nosso primeiro encontro.','O lanche favorito de Yasmin, horas de conversa e muitas risadas.'],
+  ['Fevereiro de 2026','A vida nos aproximou novamente.','Reencontramos aquela amizade como se o tempo nunca tivesse passado.'],
+  ['Junho de 2026','O início do nosso namoro.','Na festa de aniversário de 21 anos de Yasmin, um pedido de namoro marcou o início de uma nova etapa.'],
+  ['20 de março de 2027','O começo do nosso para sempre.'],
+] as const
 export const defaults:PublicData = {
   settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-20',ceremony_time:'09:00:00',timezone:'America/Sao_Paulo',
     venue_name:'Gaúcho Grill e Pizza',city:'Jundiaí — SP',venue_address:null,maps_url:null,rsvp_deadline:null,
