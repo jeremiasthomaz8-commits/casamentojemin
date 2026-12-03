@@ -61,7 +61,7 @@ small{font-size:.875rem}
 .facts span+span,.facts-group+.facts-group{border-left:1px solid #93a9b0;padding-left:var(--facts-gap)}
 .facts time{white-space:nowrap}
 .facts svg{flex-shrink:0;stroke-width:1.5}
-.countdown{text-align:center;padding:clamp(64px,8vw,126px) 20px 70px}
+.countdown{text-align:center;padding:clamp(60px,6vw,96px) 20px}
 .shell-mark{width:43px;height:43px;object-fit:contain;margin:0 auto 13px}
 .countdown h2{max-width:720px;margin:0 auto;font-size:clamp(1.85rem,4vw,3.75rem);font-weight:300}
 .countdown-clock{display:flex;justify-content:center;margin:32px auto 0;max-width:520px}
