@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Challenge } from 'altcha-lib'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string|undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string|undefined
@@ -44,4 +45,15 @@ export async function api<T>(action:string, input:unknown={}, token?:string):Pro
   }
   if (response.headers.get('Content-Type')?.startsWith('application/pdf')) return await response.blob() as T
   return await response.json() as T
+}
+
+export async function submitGuestResponse(action:'rsvp'|'identify', key:string, group:unknown) {
+  const [{solveChallenge},{deriveKey},challenge]=await Promise.all([
+    import('altcha-lib'),
+    import('altcha-lib/algorithms/web/pbkdf2'),
+    api<Challenge>('verify-form',{action,key}),
+  ])
+  const solution=await solveChallenge({challenge,deriveKey,timeout:20000})
+  if(!solution) throw new Error('A verificação demorou mais que o esperado. Tente enviar novamente.')
+  return api<{token:string}>(action,{group,key,proof:{challenge,solution}})
 }

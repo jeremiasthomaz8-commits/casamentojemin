@@ -37,7 +37,7 @@ supabase db push
 supabase functions deploy wedding --no-verify-jwt
 ```
 
-The order in practice is link, push the migration, configure secrets, deploy the function and then allowlist the created Auth users. The Edge Function performs its own request authentication. Private requests validate the Auth token, the allowlist and the database session using RLS. Public writes use a separate guest capability or a validated Turnstile challenge.
+The order in practice is link, push the migration, configure secrets, deploy the function and then allowlist the created Auth users. The Edge Function performs its own request authentication. Private requests validate the Auth token, the allowlist and the database session using RLS. Public forms use a rate-limited ALTCHA challenge tied to the request's idempotency key. Other guest writes require a private guest capability.
 
 ### Configuration
 
@@ -47,7 +47,6 @@ Copy `.env.example` to `.env.local` for local frontend development. Set matching
 | --- | --- |
 | `VITE_SUPABASE_URL` | Dedicated project API URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Dedicated project's browser-safe publishable key |
-| `VITE_TURNSTILE_SITE_KEY` | Turnstile site key for the invitation's hostname |
 | `VITE_PUBLIC_URL` | Canonical HTTPS invitation origin, without any path |
 
 Set these **Edge Function secrets** using the Supabase dashboard or CLI secrets workflow.
@@ -55,8 +54,7 @@ Set these **Edge Function secrets** using the Supabase dashboard or CLI secrets 
 | Secret | Value |
 | --- | --- |
 | `APP_ORIGINS` | Comma-separated list of exact allowed origins including scheme. Use the canonical HTTPS origin in production. |
-| `GUEST_TOKEN_SECRET` | Random 32-byte-or-longer secret. Generate a high-entropy value and store it privately. |
-| `TURNSTILE_SECRET_KEY` | Secret paired with the Turnstile site key. Allow the hostname in Cloudflare and verify the widget on the deployed site. |
+| `GUEST_TOKEN_SECRET` | Optional dedicated signing secret. Use a random value of at least 32 bytes. Without it, the function uses the Supabase backend key with an app-specific signing namespace. |
 
 Supabase supplies the project URL and backend and frontend keys to hosted Edge Functions. Keep the backend key and all Edge secrets out of the frontend environment and source control. A backend key is never needed in the browser. Rotating the guest secret preserves already-issued hashed capabilities but changes the derivation for outstanding submission retries.
 
@@ -99,4 +97,4 @@ deno check --node-modules-dir=none supabase/functions/wedding/index.ts
 
 Run `node tests/check-api.mjs` against a dedicated staging project after deployment. Set `WEDDING_TEST_URL` and `WEDDING_TEST_PUBLISHABLE_KEY` in the execution environment. The optional `WEDDING_TEST_UNLISTED_JWT`, `WEDDING_TEST_GROOM_JWT`, `WEDDING_TEST_BRIDE_JWT`, `WEDDING_TEST_GUEST_TOKEN_A` and `WEDDING_TEST_ORDER_B` add direct checks for an unlisted Auth account, both admins, and a guest trying to claim a different registration's order. Use dedicated test credentials and clear them after the run.
 
-References: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Edge authentication](https://supabase.com/docs/guides/functions/auth), [Turnstile server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Banco Central Pix specifications](https://www.bcb.gov.br/estabilidadefinanceira/pix-normas).
+References: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Edge authentication](https://supabase.com/docs/guides/functions/auth), [ALTCHA server verification](https://altcha.org/docs/integration/server/), [Banco Central Pix specifications](https://www.bcb.gov.br/estabilidadefinanceira/pix-normas).

@@ -1324,6 +1324,7 @@
         "npm:@types/react-dom@19.2.3",
         "npm:@types/react@19.2.14",
         "npm:@vitejs/plugin-react@5.1.4",
+        "npm:altcha-lib@2.9.0",
         "npm:jspdf@4.2.1",
         "npm:lucide-react@0.468.0",
         "npm:qrcode@1.5.4",
@@ -1335,7 +1336,10 @@
         "npm:typescript@5.9.3",
         "npm:vite@7.3.8",
         "npm:zod@4.6.7"
-      ]
+      ],
+      "overrides": {
+        "esbuild": "0.28.2"
+      }
     }
   }
 }

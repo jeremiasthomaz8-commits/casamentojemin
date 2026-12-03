@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Check, Minus, Plus, Search, ShoppingBag, Trash2 } from 'lucide-react'
-import { api } from './api'
-import { Button, Challenge, CopyButton, Field, Modal, PrivateLink, Problem } from './common'
+import { api, submitGuestResponse } from './api'
+import { Button, CopyButton, Field, Modal, PrivateLink, Problem } from './common'
 import { brl, displayDate, errorMessage, giftIntro, normalized, statusLabel, type Gift, type Order } from './model'
 import { nameInput, phoneInput } from './rsvp'
 import { useStore } from './state'
@@ -122,8 +122,6 @@ function Identification({onReady}:{onReady:()=>void}) {
   const [name,setName]=useState('')
   const [phone,setPhone]=useState('')
   const [consent,setConsent]=useState(false)
-  const [challenge,setChallenge]=useState('')
-  const [retry,setRetry]=useState(0)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const key=useRef<string|undefined>(undefined)
@@ -132,13 +130,13 @@ function Identification({onReady}:{onReady:()=>void}) {
     const validName=nameInput.safeParse(name), validPhone=phoneInput.safeParse(phone)
     if(!validName.success){setError(validName.error.issues[0].message);return}
     if(!validPhone.success){setError(validPhone.error.issues[0].message);return}
-    if(!consent||!challenge||busy)return
+    if(!consent||busy)return
     setBusy(true);setError('')
     key.current??=crypto.randomUUID()
     try {
-      const data=await api<{token:string}>('identify',{key:key.current,challenge,group:{responsible_name:name,phone,attendance_status:'unreported',members:[],consent}})
+      const data=await submitGuestResponse('identify',key.current,{responsible_name:name,phone,attendance_status:'unreported',members:[],consent})
       await recover(data.token);onReady()
-    } catch(error){setError(errorMessage(error));setChallenge('');setRetry(value=>value+1)}
+    } catch(error){setError(errorMessage(error))}
     finally{setBusy(false)}
   }
   return <form className="checkout-card" onSubmit={submit}><h2>De quem é esse presente?</h2>
@@ -147,8 +145,8 @@ function Identification({onReady}:{onReady:()=>void}) {
     <Field label="WhatsApp"><input autoComplete="tel" type="tel" required value={phone} onChange={event=>{key.current=undefined;setPhone(event.target.value)}}/></Field>
     <label className="choice consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/>
       <span>Li o <Link to="/privacidade" target="_blank">aviso de privacidade</Link> e estou ciente do uso dos meus dados.</span></label>
-    <Challenge key={retry} action="identify" onToken={setChallenge}/><Problem message={error}/>
-    <button className="button primary" disabled={busy||!consent||!challenge}>{busy?'Salvando...':'Continuar'}</button>
+    <Problem message={error}/>
+    <button className="button primary" disabled={busy||!consent}>{busy?'Salvando...':'Continuar'}</button>
   </form>
 }
 function OrderSummary({order}:{order:Order}) {

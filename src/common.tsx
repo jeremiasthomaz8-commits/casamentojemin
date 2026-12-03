@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X, ShoppingBag, CalendarDays, Clock3, MapPin, ArrowUpRight, Copy, Check } from 'lucide-react'
-import { brand, canonical, displayDate, displayTime, errorMessage, type Settings } from './model'
+import { brand, canonical, displayDate, displayTime, type Settings } from './model'
 import { useStore } from './state'
 
 export const Mark=({src, className='mark'}:{src?:string;className?:string})=><img className={className} src={src || brand.mark} alt="Monograma de Yasmin e Jeremias" />
@@ -92,41 +92,4 @@ export function Modal({title,onClose,children}:{title:string;onClose:()=>void;ch
     onClick={event=>{if(event.target===event.currentTarget)onClose()}}>
     <div className="dialog-inner"><button type="button" className="icon-button close-modal" aria-label="Fechar" onClick={onClose}><X/></button>{children}</div>
   </dialog>
-}
-
-type TurnstileApi={render:(element:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void}
-declare global {interface Window {turnstile?:TurnstileApi}}
-let loadChallenge:Promise<TurnstileApi>|undefined
-function turnstile() {
-  if(window.turnstile)return Promise.resolve(window.turnstile)
-  if(!loadChallenge) loadChallenge=new Promise<TurnstileApi>((resolve,reject)=>{
-    const script=document.createElement('script')
-    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-    script.async=true
-    script.onload=()=>window.turnstile?resolve(window.turnstile):reject(new Error('A verificação de segurança está indisponível.'))
-    script.onerror=()=>{script.remove();loadChallenge=undefined;reject(new Error('Não foi possível carregar a verificação.'))}
-    document.head.append(script)
-  })
-  return loadChallenge
-}
-export function Challenge({action,onToken}:{action:string;onToken:(token:string)=>void}) {
-  const ref=useRef<HTMLDivElement>(null)
-  const [error,setError]=useState('')
-  const [retry,setRetry]=useState(0)
-  const key=import.meta.env.VITE_TURNSTILE_SITE_KEY
-  useEffect(()=>{
-    if(!key)return
-    let active=true
-    let cleanup=()=>{}
-    turnstile().then(widget=>{
-      if(!active||!ref.current)return
-      const id=widget.render(ref.current,{sitekey:key,action,language:'pt-br',size:'flexible',
-        callback:onToken,'expired-callback':()=>onToken(''),'error-callback':()=>{onToken('');setError('A verificação falhou. Tente novamente.')}})
-      cleanup=()=>widget.remove(id)
-    }).catch(error=>{if(active)setError(errorMessage(error))})
-    return ()=>{active=false;cleanup()}
-  },[action,key,onToken,retry])
-  if(!key)return <Problem message="A confirmação ainda não está disponível."/>
-  return <div className="challenge"><div ref={ref}/><Problem message={error}/>{error&&
-    <button type="button" className="text-button" onClick={()=>{setError('');setRetry(retry+1)}}>Recarregar verificação</button>}</div>
 }

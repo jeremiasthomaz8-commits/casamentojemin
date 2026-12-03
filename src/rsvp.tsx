@@ -3,8 +3,8 @@ import { useFieldArray, useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { Check, Plus, Trash2 } from 'lucide-react'
 import { z } from 'zod'
-import { api } from './api'
-import { Button, Challenge, Field, PrivateLink, Problem } from './common'
+import { submitGuestResponse } from './api'
+import { Button, Field, PrivateLink, Problem } from './common'
 import { displayDate, errorMessage, type Member } from './model'
 import { useStore } from './state'
 
@@ -27,8 +27,6 @@ export default function Rsvp() {
   const [step,setStep]=useState(0)
   const [success,setSuccess]=useState<'yes'|'no'|null>(null)
   const [error,setError]=useState('')
-  const [challenge,setChallenge]=useState('')
-  const [challengeKey,setChallengeKey]=useState(0)
   const [saving,setSaving]=useState(false)
   const heading=useRef<HTMLHeadingElement>(null)
   const requestKey=useRef<string|undefined>(undefined)
@@ -63,16 +61,15 @@ export default function Rsvp() {
     if(saving)return
     setError('')
     if(!values.consent){setError('Confirme que você leu o aviso de privacidade.');return}
-    if(!challenge){setError('Conclua a verificação de segurança.');return}
     setSaving(true)
     const {family, ...input}=values
     requestKey.current ??=crypto.randomUUID()
     try {
-      const response=await api<{token:string}>('rsvp',{group:{...input,members:family==='many'?values.members:[]},key:requestKey.current,challenge})
+      const response=await submitGuestResponse('rsvp',requestKey.current,{...input,members:family==='many'?values.members:[]})
       setSuccess(values.attendance_status as 'yes'|'no')
       await recover(response.token).catch(()=>{})
     } catch(error) {
-      setError(errorMessage(error));setChallenge('');setChallengeKey(key=>key+1)
+      setError(errorMessage(error))
     } finally {setSaving(false)}
   }
   if(saved){
@@ -86,7 +83,7 @@ export default function Rsvp() {
       <p>Presentear é opcional.</p>
       <Button to="/#conteudo">Voltar ao convite</Button>
       <PrivateLink/>
-      <button className="text-button" type="button" onClick={()=>{forget();setSuccess(null);setChallenge('');requestKey.current=undefined;reset();navigate(0)}}>Preencher outra confirmação</button>
+      <button className="text-button" type="button" onClick={()=>{forget();setSuccess(null);requestKey.current=undefined;reset();navigate(0)}}>Preencher outra confirmação</button>
     </div>
   }
   return <form className="rsvp-panel" onSubmit={handleSubmit(values=>step===2?submit(values):next())} noValidate>
@@ -138,12 +135,12 @@ export default function Rsvp() {
         <p className="muted">Presentear é opcional.</p>
         <Field label="Deixe uma mensagem para os noivos (opcional)"><textarea rows={3} maxLength={1000} {...register('guest_message')}/></Field>
         <label className="choice consent"><input type="checkbox" {...register('consent')}/><span>Li o <Link to="/privacidade" target="_blank">aviso de privacidade</Link> e estou ciente de que os dados serão usados para organizar o casamento.</span></label>
-        {online?<Challenge key={challengeKey} action="rsvp" onToken={setChallenge}/>:<Problem message="O formulário está temporariamente indisponível. Tente novamente mais tarde."/>}
+        {!online&&<Problem message="O formulário está temporariamente indisponível. Tente novamente mais tarde."/>}
       </>}
       <Problem message={error}/>
       <div className="button-row step-actions">
         {step>0&&<button className="button outline" type="button" onClick={()=>navigate(step-1)} disabled={saving}>Voltar</button>}
-        <button className="button primary" type="submit" disabled={saving || step===2&&(!online||!challenge)}>
+        <button className="button primary" type="submit" disabled={saving || step===2&&(!online||!state.consent)}>
           {saving?'Salvando sua resposta…':step===2?(state.attendance_status==='yes'?'Confirmar presença':'Registrar resposta'):'Continuar'}
         </button>
       </div>

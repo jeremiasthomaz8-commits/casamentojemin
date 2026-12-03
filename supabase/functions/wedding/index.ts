@@ -1,4 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3'
+import { createChallenge, randomInt, verifySolution } from 'npm:altcha-lib@2.9.0'
+import { deriveKey } from 'npm:altcha-lib@2.9.0/algorithms/web/pbkdf2'
 import { buildPix, merchantText, validPixKey } from './pix.ts'
 import { localDate, money, weddingReport } from './report.ts'
 import { z, id, short, text, slug, publicGroup, groupAdmin, orderInput, reportInput, amount, reference, sort, nameKey } from './validation.ts'
@@ -10,14 +12,26 @@ const productionOrigins = url === 'https://pxxkgisdtpiwzvaatabx.supabase.co'
   ? 'https://casamentojemin.jeremiasthomaz.com,https://casamentojemin.vercel.app'
   : ''
 const origins = (Deno.env.get('APP_ORIGINS') ?? productionOrigins).split(',').map(value => value.trim()).filter(Boolean)
-const secret = Deno.env.get('GUEST_TOKEN_SECRET') ?? ''
-const challengeSecret = Deno.env.get('TURNSTILE_SECRET_KEY') ?? ''
-const allowedHosts = origins.map(origin => new URL(origin).hostname)
+const guestSecret = Deno.env.get('GUEST_TOKEN_SECRET') || undefined
 const options = {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
 const db = createClient(url, serviceKey, options)
 const enc = new TextEncoder()
 const maxReceipt = 5 * 1024 * 1024
 const maxMedia = 8 * 1024 * 1024
+const formAction = z.enum(['rsvp','identify'])
+const proofCost = 1200
+const proofCounterMax = 2400
+const hexBytes = z.string().regex(/^(?:[a-f0-9]{2}){1,64}$/)
+const formProof = z.object({
+  challenge: z.object({
+    parameters:z.object({
+      algorithm:z.literal('PBKDF2/SHA-256'), cost:z.literal(proofCost), keyLength:z.literal(32),
+      nonce:hexBytes, salt:hexBytes, keyPrefix:hexBytes, expiresAt:z.number().int().positive(),
+    }),
+    signature:hexBytes,
+  }),
+  solution:z.object({counter:z.number().int().min(0).max(proofCounterMax),derivedKey:hexBytes}),
+})
 const statusLabels: Record<string,string> = {
   awaiting:'Aguardando pagamento', awaiting_receipt:'Aguardando comprovante', review:'Em análise',
   partial:'Pagamento parcial', mismatch:'Conciliação necessária', reconciled:'Valor recebido conferido', paid:'Pagamento confirmado',
@@ -69,9 +83,11 @@ function pixReady(payment: Row) {
 const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2,'0')).join('')
 const sha = async (value: Uint8Array<ArrayBuffer>) => hex(await crypto.subtle.digest('SHA-256',value))
 async function hmac(value: string) {
-  if (secret.length < 32) throw new ApiError('config',503)
+  const secret = guestSecret ?? serviceKey
+  if (!secret || secret.length < 32) throw new ApiError('config',503)
   const key = await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
-  return hex(await crypto.subtle.sign('HMAC',key,enc.encode(value)))
+  const message = guestSecret === undefined ? 'wedding:guest-signing:v1:'+value : value
+  return hex(await crypto.subtle.sign('HMAC',key,enc.encode(message)))
 }
 async function body(request: Request, max: number) {
   if (!request.body || Number(request.headers.get('content-length')) > max) throw new ApiError('invalid',413)
@@ -92,15 +108,18 @@ async function body(request: Request, max: number) {
   for (const chunk of chunks) { buffer.set(chunk,offset); offset += chunk.length }
   return new Response(buffer,{headers:{'Content-Type':request.headers.get('content-type') ?? ''}})
 }
-async function verifyChallenge(token: unknown, action: string) {
-  if (typeof token !== 'string' || !token || token.length > 2048 || !challengeSecret) throw new ApiError('challenge',403)
-  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({secret:challengeSecret,response:token}),signal:AbortSignal.timeout(6000),
-  })
-  const check = await response.json()
-  if (!check.success || check.action !== action || !allowedHosts.includes(check.hostname)) throw new ApiError('challenge',403)
+function formSignatureSecret(action: string, key: string) {
+  return hmac('form-proof:v1:'+action+':'+key)
 }
+async function verifyFormProof(input: unknown, action: string, key: string) {
+  const proof = formProof.safeParse(input)
+  if (!proof.success) throw new ApiError('challenge',403)
+  const check = await verifySolution({
+    ...proof.data, deriveKey, hmacSignatureSecret:await formSignatureSecret(action,key),
+  })
+  if (!check.verified) throw new ApiError('challenge',403)
+}
+const requestIp = (req: Request) => req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'unknown'
 async function limit(scope: string, max: number) {
   if (!result(await db.rpc('wedding_limit',{p_scope:await hmac(scope),p_limit:max}))) throw new ApiError('rate',429)
 }
@@ -279,6 +298,17 @@ Deno.serve(async req => {
         checkout:!!(s.gifts_enabled && pixReady(p)),
         rsvp:s.rsvp_enabled && (!s.rsvp_deadline || Date.parse(s.rsvp_deadline)>Date.now())})
     }
+    if (action==='verify-form') {
+      const input = await (await body(req,4096)).json()
+      const purpose = formAction.parse(input.action)
+      const key = id.parse(input.key)
+      await limit('global:form-proof',3000)
+      await limit('form-proof:'+requestIp(req),120)
+      return json(await createChallenge({
+        algorithm:'PBKDF2/SHA-256', cost:proofCost, counter:randomInt(1400,proofCounterMax), deriveKey,
+        hmacSignatureSecret:await formSignatureSecret(purpose,key), expiresAt:Math.floor(Date.now()/1000)+120,
+      }))
+    }
     if (action.startsWith('admin-')) {
       const {scoped,identity}=await admin(req)
       const actor=identity.auth_user_id
@@ -358,9 +388,8 @@ Deno.serve(async req => {
       const current=result(await db.from('guest_sessions').select('id').eq('token_hash',hash).is('revoked_at',null).gt('expires_at',new Date().toISOString()).maybeSingle())
       if (current) return json({token})
       await limit('global:'+action,1000)
-      const ip=req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'unknown'
-      await limit(action+':'+ip,40)
-      await verifyChallenge(data.challenge,action)
+      await limit(action+':'+requestIp(req),40)
+      await verifyFormProof(data.proof,action,key)
       result(await db.rpc('wedding_save_group',{p_data:{...input,match_name:nameKey(input.responsible_name)},p_key:key,p_hash:hash}))
       return json({token})
     }
