@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { CalendarPlus, ChevronDown, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Facts, Modal, OutsideLink, Signature } from './common'
-import { addCalendar, brand, dayCopy, displayDate, displayTime, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
+import { addCalendar, brand, dayCopy, displayDate, displayTime, giftIntro, heroCopy, milestones, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
 import Rsvp from './rsvp'
-import { GiftCard } from './shop'
+import { GiftCategories } from './shop'
 import { useStore } from './state'
 
 function Countdown({settings}:{settings:Settings}) {
@@ -60,7 +60,7 @@ const faq=[
 ]
 
 export default function Invitation() {
-  const {data,guest}=useStore()
+  const {data,guest,cart}=useStore()
   const {settings}=data
   const v=settings.visual
   const completed=guest&&guest.attendance_status!=='unreported'
@@ -71,10 +71,8 @@ export default function Invitation() {
     ['Endereço',settings.venue_address],['Estacionamento',settings.parking],['Traje sugerido',settings.dress_code],
     ['Orientações',settings.additional_information],
   ]
-  const previews=data.categories.flatMap(category=>{
-    const gift=category.gifts.find(item=>item.available)
-    return gift?[{gift,category}]:[]
-  }).slice(0,8)
+  const categories=data.categories.filter(category=>category.gifts.length>0)
+  const hasCart=settings.gifts_enabled && cart.length>0
   return <main id="conteudo">
     <section className="hero" aria-labelledby="title">
       <div className="hero-content">
@@ -82,6 +80,7 @@ export default function Invitation() {
         <h1 id="title"><Signature src={v.logo}/></h1>
         <p className="hero-copy">{v.hero_copy||heroCopy}</p>
         <div className="hero-actions"><Button to="/#confirmar-presenca">Confirmar minha presença</Button>
+          {settings.gifts_enabled&&<Button to="/#lista-de-presentes" variant="outline">Ver lista de presentes</Button>}
           <Link className="story-link" to="/#nossa-historia">Conheça nossa história</Link></div>
       </div>
       <div className="hero-media">
@@ -138,18 +137,22 @@ export default function Invitation() {
         <p>Queremos compartilhar esse momento com as pessoas que fazem parte da nossa história. Confirme sua presença e, se o convite for destinado à sua família, informe também os nomes de todos que estarão com você.</p></div>
       <Rsvp/>
     </section>
-    {data.settings.gifts_enabled&&<section className="gift-preview section-pad">
-      <div className="section-heading"><h2>Um carinho para o<br/> nosso novo capítulo.</h2>
-        <p>Ter você ao nosso lado já é um presente. Mas, se desejar nos presentear, preparamos uma lista especial de presentes simbólicos que nos ajudarão a realizar esse sonho.</p></div>
-      {previews.length>0&&<div className="product-grid preview-grid">{previews.map(({gift,category})=>
-        <div className="gift-preview-item" key={gift.id}><h3>{category.name}</h3><GiftCard gift={gift}/></div>)}</div>}
-      <Button to="/presentes">Ver lista completa de presentes</Button>
+    {settings.gifts_enabled&&<section className="gift-catalog section-pad" id="lista-de-presentes" aria-labelledby="gift-catalog-title">
+      <div className="section-heading"><h2 id="gift-catalog-title">Lista de presentes</h2><p>{v.gift_intro||giftIntro}</p></div>
+      {categories.length>0?<div className="gift-catalog-inner">
+        {categories.length>1&&<nav className="gift-category-links" aria-label="Ir para uma categoria de presentes">
+          {categories.map(category=><Button key={category.slug} to={'/#gift-category-'+category.slug} variant="outline">{category.name}</Button>)}
+        </nav>}
+        <GiftCategories categories={categories} heading="h3"/>
+      </div>:<p className="empty">A lista está indisponível no momento.</p>}
     </section>}
     <section className="faq section-pad">
       <div className="section-heading"><h2>Dúvidas sobre o grande dia.</h2></div>
       {faq.map(([question,answer])=><details key={question}><summary>{question}<ChevronDown size={18}/></summary><p>{answer}</p></details>)}
     </section>
-    <div className="sticky-mobile"><Button to="/#confirmar-presenca">
-      {completed?'Ver minha resposta':'Confirmar presença'}</Button></div>
+    <div className={hasCart?'sticky-mobile has-cart':'sticky-mobile'}><Button to="/#confirmar-presenca">
+      {completed?'Ver minha resposta':'Confirmar presença'}</Button>
+      {hasCart&&<Button to="/carrinho" variant="outline">Ver carrinho</Button>}
+    </div>
   </main>
 }

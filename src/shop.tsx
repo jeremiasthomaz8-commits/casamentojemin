@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Check, Minus, Plus, Search, ShoppingBag, Trash2 } from 'lucide-react'
 import { api, submitGuestResponse } from './api'
 import { Button, CopyButton, Field, Modal, PrivateLink, Problem } from './common'
-import { brl, displayDate, errorMessage, giftIntro, normalized, statusLabel, type Gift, type Order } from './model'
+import { brl, displayDate, errorMessage, giftIntro, normalized, statusLabel, type Category, type Gift, type Order } from './model'
 import { nameInput, phoneInput } from './rsvp'
 import { useStore } from './state'
 
@@ -25,7 +25,7 @@ function orderAttempt(items:{id:string;quantity:number}[]) {
 function GiftImage({gift}:{gift:Gift}) {
   return gift.image_url?<img loading="lazy" src={gift.image_url} alt={gift.name}/>:<div className="gift-image-empty" aria-label="Foto em preparação"><ShoppingBag size={35} strokeWidth={1}/></div>
 }
-export function GiftCard({gift}:{gift:Gift}) {
+function GiftCard({gift}:{gift:Gift}) {
   const [open,setOpen]=useState(false)
   const {add}=useStore()
   const navigate=useNavigate()
@@ -41,6 +41,13 @@ export function GiftCard({gift}:{gift:Gift}) {
         <p>{gift.description||'Presente simbólico para celebrar o nosso casamento.'}</p><strong className="price">{brl(gift.price_cents)}</strong>
         <div className="button-row">{actions}</div></div></Modal>}
   </article>
+}
+
+export function GiftCategories({categories,heading:Heading='h2'}:{categories:Category[];heading?:'h2'|'h3'}) {
+  return categories.map(category=><section key={category.slug} className="gift-category" aria-labelledby={'gift-category-'+category.slug}>
+    <Heading className="gift-category-title" id={'gift-category-'+category.slug}>{category.name}</Heading>
+    <div className="product-grid">{category.gifts.map(gift=><GiftCard key={gift.id} gift={gift}/>)}</div>
+  </section>)
 }
 
 export function Marketplace() {
@@ -74,10 +81,7 @@ export function Marketplace() {
           <Field label="Ordenar dentro da categoria"><select value={sort} onChange={event=>setSort(event.target.value)}><option value="">Ordem da lista</option>
             <option value="up">Menor preço</option><option value="down">Maior preço</option></select></Field>
         </div>
-        {groups.length?groups.map(group=><section key={group.slug} className="gift-category" aria-labelledby={'gift-category-'+group.slug}>
-          <h2 id={'gift-category-'+group.slug}>{group.name}</h2>
-          <div className="product-grid">{group.gifts.map(gift=><GiftCard key={gift.id} gift={gift}/>)}</div>
-        </section>):<p className="empty" role="status">Nenhum presente encontrado.</p>}
+        {groups.length?<GiftCategories categories={groups}/>:<p className="empty" role="status">Nenhum presente encontrado.</p>}
       </>}
     </section>
     {cart.length>0&&<div className="sticky-mobile"><Button to="/carrinho"><ShoppingBag size={18}/> Ver carrinho</Button></div>}
