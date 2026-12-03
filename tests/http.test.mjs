@@ -36,7 +36,7 @@ function call(action,headers={},method='POST',body={}){
   }))
 }
 test('Edge HTTP handler rejects anonymous access to private actions', async()=>{
-  for(const action of ['admin-session','admin-data','admin-receipt','admin-report','admin-group',
+  for(const action of ['admin-session','admin-data','admin-receipt','admin-report','admin-group','admin-group-archive',
     'admin-settings','admin-external','admin-reconcile','admin-catalog','admin-retention','admin-upload']){
     const response=await call(action)
     assert.equal(response.status,403,action)

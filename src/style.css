@@ -242,6 +242,11 @@ details p{margin:0 0 16px;color:var(--muted)}
 .admin-section .field{max-width:100%}
 .admin-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:11px}
 .admin-row h2{margin-bottom:0}
+.guest-actions{display:flex;align-items:center;gap:12px}
+.guest-remove{color:#8a3026}
+.guest-archive-dialog{display:grid;gap:12px}
+.guest-archive-dialog h2{padding-right:28px;margin:0}
+.guest-archive-dialog .button-row{margin-top:6px}
 .admin-filters{grid-template-columns:1fr 1fr}
 .indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}
 .indicators article{display:grid;grid-template-rows:1fr auto;row-gap:5px;min-height:112px}

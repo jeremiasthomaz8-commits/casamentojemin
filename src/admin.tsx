@@ -3,7 +3,7 @@ import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigat
 import { api, auth, passwordSetup, RequestError } from './api'
 import { actionLabel, attendanceLabel, cents, confirmedMembers, due, openOrder, verified, type AdminData, type AdminOrder, type Group, type Payment } from './admin-model'
 import AdminSettings, { CatalogManager } from './admin-settings'
-import { Button, Field, Mark, Problem, Signature } from './common'
+import { Button, Field, Mark, Modal, Problem, Signature } from './common'
 import { brl, canonical, displayDate, errorMessage, normalized, saveFile, statusLabel, type Member } from './model'
 
 type Identity={auth_user_id:string;full_name:string}
@@ -156,8 +156,8 @@ function Overview() {
       <span>{item.text}</span><span>{displayDate(item.date,'short')}</span></li>)}</ul>:<p>Nenhuma atividade registrada.</p>}</section>
   </>
 }
-type GroupDraft=Omit<Group,'id'|'rsvp_members'|'created_at'|'anonymized_at'|'archived_at'> & {members:Member[];archived:boolean}
-const emptyGroup:GroupDraft={responsible_name:'',phone:'',email:'',attendance_status:'yes',guest_message:'',admin_notes:'',duplicate_review_status:'clear',members:[],archived:false}
+type GroupDraft=Omit<Group,'id'|'rsvp_members'|'created_at'|'anonymized_at'|'archived_at'> & {members:Member[]}
+const emptyGroup:GroupDraft={responsible_name:'',phone:'',email:'',attendance_status:'yes',guest_message:'',admin_notes:'',duplicate_review_status:'clear',members:[]}
 function Receipt({payment}:{payment:Payment}) {
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
@@ -179,8 +179,11 @@ function Guests() {
   const [filter,setFilter]=useState('')
   const [draft,setDraft]=useState<GroupDraft|null>(null)
   const [editing,setEditing]=useState<Group|null>(null)
+  const [removing,setRemoving]=useState<Group|null>(null)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
+  const [archiveError,setArchiveError]=useState('')
+  const [archiveNotice,setArchiveNotice]=useState('')
   const orderMap=new Map<string,AdminOrder[]>()
   for(const order of data.orders)orderMap.set(order.rsvp_group_id,[...(orderMap.get(order.rsvp_group_id)??[]),order])
   const rows=data.groups.filter(group=>{
@@ -196,7 +199,7 @@ function Guests() {
   }).sort((a,b)=>a.responsible_name.localeCompare(b.responsible_name,'pt-BR'))
   const show=(group?:Group)=>{
     setError('');setEditing(group??null)
-    setDraft(group?{...group,archived:!!group.archived_at,members:group.rsvp_members.filter(member=>!member.is_responsible).map(member=>({...member,age_group:member.age_group??''}))}:emptyGroup)
+    setDraft(group?{...group,members:group.rsvp_members.filter(member=>!member.is_responsible).map(member=>({...member,age_group:member.age_group??''}))}:emptyGroup)
   }
   const update=(value:Partial<GroupDraft>)=>setDraft(current=>current&&({...current,...value}))
   async function save(event:FormEvent) {
@@ -208,8 +211,34 @@ function Guests() {
     }catch(error){setError(errorMessage(error))}
     finally{setBusy(false)}
   }
+  async function changeArchive(group:Group,archived:boolean) {
+    if(busy)return
+    setBusy(true);setArchiveError('');setArchiveNotice('')
+    try{
+      await api('admin-group-archive',{id:group.id,archived})
+      if(editing?.id===group.id){setDraft(null);setEditing(null)}
+      setRemoving(null)
+      await reload()
+      setArchiveNotice(archived?'Registro removido da lista ativa. Você pode restaurá-lo em Removidos.':'Registro restaurado na lista ativa.')
+    }catch(error){setArchiveError(errorMessage(error))}
+    finally{setBusy(false)}
+  }
   return <section className="admin-section">
-    <div className="admin-row"><h2>Registros de presença</h2><button className="button primary" onClick={()=>show()}>Registrar convidado</button></div>
+    <div className="admin-row"><h2>Registros de presença</h2><button className="button primary" disabled={busy} onClick={()=>show()}>Registrar convidado</button></div>
+    {archiveNotice&&<p role="status">{archiveNotice}</p>}
+    {!removing&&<Problem message={archiveError}/>}
+    {removing&&<Modal title="Remover convidado" onClose={()=>{setRemoving(null);setArchiveError('')}}>
+      <div className="guest-archive-dialog">
+        <h2>Remover convidado?</h2>
+        <p>O registro de <strong>{removing.responsible_name}</strong> sairá da lista ativa, junto com os familiares vinculados.</p>
+        <p>Você pode restaurar o registro em <strong>Removidos</strong>. Os pedidos e pagamentos ficam no histórico.</p>
+        <Problem message={archiveError}/>
+        <div className="button-row">
+          <button type="button" className="button outline" disabled={busy} onClick={()=>{setRemoving(null);setArchiveError('')}}>Cancelar</button>
+          <button type="button" className="button primary" disabled={busy} onClick={()=>void changeArchive(removing,true)}>{busy?'Removendo…':'Remover da lista'}</button>
+        </div>
+      </div>
+    </Modal>}
     {draft&&<form className="admin-form" onSubmit={save}>
       <h3>{editing?'Editar registro':'Registrar convidado'}</h3>
       <div className="form-grid">
@@ -236,8 +265,7 @@ function Guests() {
       <p>{Number(draft.attendance_status==='yes')+draft.members.filter(member=>member.attendance_status==='yes').length} pessoas confirmadas</p>
       <Field label="Mensagem do convidado"><textarea value={draft.guest_message??''} onChange={event=>update({guest_message:event.target.value})}/></Field>
       <Field label="Observações privadas"><textarea value={draft.admin_notes??''} onChange={event=>update({admin_notes:event.target.value})}/></Field>
-      {editing&&<><label className="choice"><input type="checkbox" checked={draft.archived} onChange={event=>update({archived:event.target.checked})}/> Arquivar registro</label>
-        <h3>Presentes associados</h3>
+      {editing&&<><h3>Presentes associados</h3>
         {(orderMap.get(editing.id)??[]).map(order=><article className="admin-order-detail" key={order.id}>
           <strong>{order.order_reference} · {statusLabel[order.payment_status]}</strong><p>{order.gift_order_items.map(item=>item.gift_name_snapshot).join(', ')}</p>
           <p>Verificado {brl(verified(order))}</p>{order.payments.map(payment=><Receipt key={payment.id} payment={payment}/>)}</article>)}
@@ -252,7 +280,7 @@ function Guests() {
     <div className="admin-filters"><Field label="Buscar convidado"><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nome, WhatsApp ou e-mail"/></Field>
       <Field label="Filtrar por"><select value={filter} onChange={event=>setFilter(event.target.value)}>
         {[['','Todos os registros'],['yes','Confirmados'],['no','Não comparecerão'],['single','Confirmações individuais'],['family','Confirmações familiares'],
-          ['paid','Com presente confirmado'],['pending','Com pagamento pendente'],['none','Sem presente registrado'],['duplicates','Possíveis duplicidades'],['archived','Arquivados']]
+          ['paid','Com presente confirmado'],['pending','Com pagamento pendente'],['none','Sem presente registrado'],['duplicates','Possíveis duplicidades'],['archived','Removidos']]
           .map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field></div>
     <div className="table-wrap"><table><thead><tr><th>Responsável</th><th>Familiares</th><th>Confirmados</th><th>Presença</th><th>Data</th><th>Presentes</th><th>Verificado</th><th>Pendente</th><th>Ações</th></tr></thead>
       <tbody>{rows.map(group=>{
@@ -263,7 +291,13 @@ function Guests() {
           <td>{attendanceLabel[group.attendance_status]}</td><td>{displayDate(group.created_at,'short')}</td>
           <td>{orders.length?orders.some(openOrder)?'Em aberto':orders.some(item=>verified(item)>0)?'Verificado':'Sem verificação':'Sem pedido'}</td>
           <td>{brl(orders.reduce((sum,item)=>sum+verified(item),0))}</td><td>{brl(orders.reduce((sum,item)=>sum+due(item),0))}</td>
-          <td><button className="text-button" onClick={()=>show(group)}>Abrir</button></td></tr>
+          <td><div className="guest-actions">
+            <button type="button" className="text-button" disabled={busy} onClick={()=>show(group)}>Abrir</button>
+            {!group.anonymized_at&&(group.archived_at
+              ?<button type="button" className="text-button" disabled={busy} aria-label={'Restaurar '+group.responsible_name} onClick={()=>void changeArchive(group,false)}>Restaurar</button>
+              :<button type="button" className="text-button guest-remove" disabled={busy} aria-label={'Remover '+group.responsible_name}
+                onClick={()=>{setArchiveError('');setRemoving(group)}}>Remover</button>)}
+          </div></td></tr>
       })}</tbody></table></div>
     {!rows.length&&<p>Nenhum convidado encontrado.</p>}
   </section>

@@ -29,6 +29,7 @@ export const openOrder=(order:AdminOrder)=>!['paid','reconciled','canceled','exp
 export const due=(order:AdminOrder)=>openOrder(order)?Math.max(0,order.total_cents-verified(order)):0
 export const attendanceLabel={yes:'Confirmado',no:'Não comparecerá',unreported:'Somente presente'}
 export const actionLabel:Record<string,string>={guest_created:'Convidado registrado',guest_updated:'Convidado atualizado',
+  guest_archived:'Convidado removido da lista',guest_restored:'Convidado restaurado',
   settings_updated:'Configurações atualizadas',catalog_updated:'Catálogo atualizado',verify:'Transação verificada',
   receipt:'Revisão solicitada',unidentified:'Pagamento não identificado',cancel:'Pedido cancelado',note:'Observação atualizada',resolve:'Conciliação encerrada'}
 export function cents(value:string) {

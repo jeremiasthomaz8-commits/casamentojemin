@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
 
-const migration = new URL('../supabase/migrations/20261203000642_wedding.sql',import.meta.url)
+const migrations = new URL('../supabase/migrations/',import.meta.url)
 const get = async (db,query,params=[]) => (await db.query(query,params)).rows
 const fixture = `
   create role anon;
@@ -29,7 +29,9 @@ test('Wedding migrations and transactional security rules',async context=>{
   const db=new PGlite()
   try {
     await db.exec(fixture)
-    await db.exec(await readFile(migration,'utf8'))
+    for(const file of (await readdir(migrations)).filter(name=>name.endsWith('.sql')).sort()){
+      await db.exec(await readFile(new URL(file,migrations),'utf8'))
+    }
     const group = async (data,key=randomUUID(),token=hash()) => (await get(db,
       'select public.wedding_save_group($1::jsonb,$2,$3) as id',[data,key,token]))[0].id
     const order = async (groupId,gift,quantity,key=randomUUID()) => (await get(db,
@@ -146,6 +148,36 @@ test('Wedding migrations and transactional security rules',async context=>{
       assert.equal((await get(db,"select sum(verified_amount_cents)::int n from public.payments where payment_status='verified'"))[0].n,85000)
       assert.equal((await get(db,'select status from public.inventory_reservations where order_id=$1',[second]))[0].status,'fulfilled')
       assert.equal((await get(db,'select count(*)::int n from public.audit_logs where entity_id=$1',[second]))[0].n,2)
+    })
+
+    await context.test('archives and restores guests without altering linked records',async()=>{
+      const archive=(actor,id,archived)=>get(db,'select public.wedding_save_group($1::jsonb,null,null,$2,$3)',[
+        {set_archived:archived},actor,id,
+      ])
+      const guestMembers=()=>get(db,'select * from public.rsvp_members where rsvp_group_id=$1 order by id',[family])
+      const attendance=()=>get(db,'select archived_at from public.rsvp_groups where id=$1',[family])
+      const originalMembers=await guestMembers()
+      await assert.rejects(()=>archive(stranger,family,true),/forbidden/)
+      await db.exec('set role authenticated')
+      try {await assert.rejects(()=>archive(groom,family,true),/permission denied/)}
+      finally {await db.exec('reset role')}
+      await archive(groom,family,true)
+      await archive(groom,family,true)
+      assert.ok((await attendance())[0].archived_at)
+      assert.deepEqual(await guestMembers(),originalMembers)
+      assert.equal((await get(db,'select token_hash from public.guest_sessions where rsvp_group_id=$1',[family]))[0].token_hash,token)
+      assert.equal((await get(db,"select count(*)::int n from public.audit_logs where entity_id=$1 and action='guest_archived'",[family]))[0].n,1)
+      await assert.rejects(()=>order(family,kettle.id,1),/forbidden/)
+      await get(db,'select public.wedding_save_group($1::jsonb,null,null,$2,$3)',[alice,bride,family])
+      assert.ok((await attendance())[0].archived_at)
+
+      await archive(bride,family,false)
+      assert.equal((await attendance())[0].archived_at,null)
+      assert.equal((await get(db,"select count(*)::int n from public.audit_logs where entity_id=$1 and action='guest_restored'",[family]))[0].n,1)
+      await archive(groom,declined,true)
+      assert.equal((await get(db,'select payment_status from public.gift_orders where id=$1',[second]))[0].payment_status,'paid')
+      assert.equal((await get(db,"select sum(verified_amount_cents)::int n from public.payments where order_id=$1 and payment_status='verified'",[second]))[0].n,85000)
+      await assert.rejects(()=>archive(groom,randomUUID(),true),/not_found/)
     })
   } finally {await db.close()}
 })

@@ -338,6 +338,10 @@ Deno.serve(async req => {
         const group=groupAdmin.parse(data.group)
         await db.rpc('wedding_save_group',{p_data:{...group,match_name:nameKey(group.responsible_name)},p_key:null,p_hash:null,
           p_actor:actor,p_group:data.id ? id.parse(data.id) : null}).then(result)
+      } else if (action==='admin-group-archive') {
+        const check=z.object({id,archived:z.boolean()}).parse(data)
+        result(await db.rpc('wedding_save_group',{p_data:{set_archived:check.archived},p_key:null,p_hash:null,
+          p_actor:actor,p_group:check.id}))
       } else if (action==='admin-reconcile') {
         const check=z.object({id,action:z.enum(['verify','receipt','unidentified','cancel','note','resolve']),amount:amount.optional(),
           reference:reference.optional(),note:text.optional(),bank_checked:z.boolean().optional()}).parse(data)
