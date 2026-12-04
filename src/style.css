@@ -116,6 +116,9 @@ small{font-size:.875rem}
 .event dl>div,.checkout-card dl>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #94adb3}
 .event dt,.checkout-card dt{color:#41575a}
 .event dd{text-align:right;max-width:75%;white-space:pre-line}
+.event-notes{margin-top:22px;padding:18px 20px;background:var(--white);border-left:2px solid var(--blue)}
+.event-notes h3{font:600 1rem var(--sans);margin-bottom:6px}
+.event-notes p{white-space:pre-line}
 .rsvp{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(290px,1fr);align-items:start;gap:clamp(26px,6vw,90px);max-width:1400px;margin:auto}
 .rsvp-intro p{color:var(--muted);margin-top:18px;max-width:400px}
 .rsvp-panel,.checkout-card{background:var(--white);border:1px solid var(--line);padding:clamp(18px,3.4vw,39px);min-width:0}

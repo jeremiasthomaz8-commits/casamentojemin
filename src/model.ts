@@ -25,8 +25,8 @@ export type Order = {
 export type Guest = {responsible_name:string;attendance_status:Attendance;rsvp_members:Member[];orders:Order[]}
 
 export const brand = {
-  mark:'/brand/monograma-principal.svg', logo:'/brand/logo-principal.svg',
-  foliage:'/brand/folhagem-oficial.webp', hero:'/brand/convite-740.webp',
+  mark:'/brand/monograma-principal.svg', logo:'/brand/logo-principal.svg?v=20270321',
+  foliage:'/brand/folhagem-oficial.webp', hero:'/brand/convite-21-marco.png',
   detail:'/brand/guardanapo.webp', table:'/brand/mesa.webp',
 }
 export const storyLead = 'O amor sempre soube o caminho, só precisou esperar o tempo certo.'
@@ -41,12 +41,12 @@ export const milestones = [
   ['2023','Nosso primeiro encontro.','O lanche favorito de Yasmin, horas de conversa e muitas risadas.'],
   ['Fevereiro de 2026','A vida nos aproximou novamente.','Reencontramos aquela amizade como se o tempo nunca tivesse passado.'],
   ['Junho de 2026','O início do nosso namoro.','Na festa de aniversário de 21 anos de Yasmin, um pedido de namoro marcou o início de uma nova etapa.'],
-  ['20 de março de 2027','O começo do nosso para sempre.'],
+  ['Dia do casamento','O começo do nosso para sempre.'],
 ] as const
 export const defaults:PublicData = {
-  settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-20',ceremony_time:'09:00:00',timezone:'America/Sao_Paulo',
-    venue_name:'Gaúcho Grill e Pizza',city:'Jundiaí — SP',venue_address:null,maps_url:null,rsvp_deadline:null,
-    rsvp_enabled:true,gifts_enabled:true,dress_code:null,parking:null,additional_information:null,visual:{}},
+  settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-21',ceremony_time:'09:00:00',timezone:'America/Sao_Paulo',
+    venue_name:'Gaúcho Grill e Pizza',city:'Jundiaí — SP',venue_address:'R. do Retiro, 2235 – Vila das Hortências, Jundiaí – SP, 13209-355',maps_url:'https://www.google.com/maps/search/?api=1&query=Ga%C3%BAcho%20Grill%20e%20Pizza%2C%20R.%20do%20Retiro%2C%202235%2C%20Vila%20das%20Hort%C3%AAncias%2C%20Jundia%C3%AD%20-%20SP%2C%2013209-355',rsvp_deadline:null,
+    rsvp_enabled:true,gifts_enabled:true,dress_code:null,parking:null,additional_information:'Cada convidado é responsável pelo pagamento da própria refeição. O valor é de R$ 80,00 por pessoa e está sujeito a alteração. Crianças de 5 a 12 anos têm 60% de desconto.',visual:{}},
   gallery:[],categories:catalog,checkout:false,rsvp:true,
 }
 export const statusLabel:Record<string,string> = {
@@ -86,10 +86,11 @@ export function addCalendar(settings:Settings) {
   const start=settings.ceremony_time
     ? 'DTSTART:'+new Date(weddingTarget(settings)).toISOString().replace(/[-:]|\.\d{3}/g,'')
     : 'DTSTART;VALUE=DATE:'+date
+  // Keep the original event UID so calendars can recognize the new date.
   const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jeremias e Yasmin//Casamento//PT','CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT','UID:casamento-'+date+'@'+new URL(canonical).hostname,'DTSTAMP:'+stamp,start,
+    'BEGIN:VEVENT','UID:casamento-20270320@'+new URL(canonical).hostname,'SEQUENCE:1','DTSTAMP:'+stamp,start,
     'SUMMARY:'+escape('Casamento de '+settings.groom_name+' e '+settings.bride_name),
-    'LOCATION:'+escape([settings.venue_name,settings.venue_address,settings.city].filter(Boolean).join(', ')),
+    'LOCATION:'+escape([settings.venue_name,settings.venue_address||settings.city].filter(Boolean).join(', ')),
     'END:VEVENT','END:VCALENDAR',''].join('\r\n')
   saveFile(new Blob([content],{type:'text/calendar;charset=utf-8'}),'casamento.ics')
 }

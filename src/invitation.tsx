@@ -70,7 +70,6 @@ export default function Invitation() {
     ['Data',displayDate(settings.wedding_date)],['Dia da semana',weekday(settings.wedding_date)],
     ['Local',settings.venue_name],['Cidade',settings.city],['Horário da cerimônia',displayTime(settings.ceremony_time)],
     ['Endereço',settings.venue_address],['Estacionamento',settings.parking],['Traje sugerido',settings.dress_code],
-    ['Orientações',settings.additional_information],
   ]
   const categories=data.categories.filter(category=>category.gifts.length>0)
   const hasCart=settings.gifts_enabled && cart.length>0
@@ -120,11 +119,19 @@ export default function Invitation() {
         <div className="button-row">{settings.maps_url&&<OutsideLink href={settings.maps_url}><MapPin size={17}/> Como chegar</OutsideLink>}
           <button className="button outline" onClick={()=>addCalendar(settings)}><CalendarPlus size={17}/> Adicionar ao calendário</button></div>
       </div>
-      <dl>{facts.filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
+      <div>
+        <dl>{facts.filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        {settings.additional_information&&<aside className="event-notes" id="orientacoes-aos-convidados" aria-labelledby="event-notes-title">
+          <h3 id="event-notes-title">Orientações aos convidados</h3>
+          <p>{settings.additional_information}</p>
+        </aside>}
+      </div></div>
     </section>
     <section className="rsvp section-pad" id="confirmar-presenca">
       <div className="rsvp-intro"><h2>Sua presença é muito especial para nós.</h2>
-        <p>Queremos compartilhar esse momento com as pessoas que fazem parte da nossa história. Confirme sua presença e, se o convite for destinado à sua família, informe também os nomes de todos que estarão com você.</p></div>
+        <p>Queremos compartilhar esse momento com as pessoas que fazem parte da nossa história. Confirme sua presença e, se o convite for destinado à sua família, informe também os nomes de todos que estarão com você.</p>
+        {settings.additional_information&&<p><Link className="text-button" to="/#orientacoes-aos-convidados">Veja as informações da refeição</Link></p>}
+      </div>
       <Rsvp/>
     </section>
     {settings.gifts_enabled&&<section className="gift-catalog section-pad" id="lista-de-presentes" aria-labelledby="gift-catalog-title">
