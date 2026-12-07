@@ -150,6 +150,27 @@ test('Wedding migrations and transactional security rules',async context=>{
       assert.equal((await get(db,'select count(*)::int n from public.audit_logs where entity_id=$1',[second]))[0].n,2)
     })
 
+    await context.test('records a custom Pix gift alone or with catalog items',async()=>{
+      const create=(items,key=randomUUID())=>get(db,'select public.wedding_create_order($1,$2,$3::jsonb,null) as id',[direct,key,items])
+      const key=randomUUID()
+      const selection=[{amount_cents:12345}]
+      const [{id:custom}]=await create(selection,key)
+      assert.deepEqual(await create(selection,key),[{id:custom}])
+      assert.deepEqual(await get(db,'select gift_id,gift_name_snapshot,subtotal_cents from public.gift_order_items where order_id=$1',[custom]),
+        [{gift_id:null,gift_name_snapshot:'Presente de valor livre',subtotal_cents:12345}])
+      assert.deepEqual(await get(db,'select gift_id from public.inventory_reservations where order_id=$1',[custom]),[])
+      const [blender]=await get(db,"select id,price_cents from public.gifts where slug='liquidificador'")
+      const [{id:mixed}]=await create([{id:blender.id,quantity:1}, {amount_cents:1234}])
+      assert.deepEqual(await get(db,'select total_cents from public.gift_orders where id=$1',[mixed]),[{total_cents:blender.price_cents+1234}])
+      assert.deepEqual(await get(db,'select gift_id from public.inventory_reservations where order_id=$1',[mixed]),[{gift_id:blender.id}])
+      await assert.rejects(()=>create([{amount_cents:0}]),/invalid/)
+      await assert.rejects(()=>create([{amount_cents:10000001}]),/invalid/)
+      await assert.rejects(()=>create([{amount_cents:100},{amount_cents:200}]),/invalid/)
+      await assert.rejects(()=>create([{id:blender.id,quantity:1,amount_cents:1}]),/invalid/)
+      await verify(groom,custom,12345,'TESTBANK-CUSTOM')
+      assert.deepEqual(await get(db,'select payment_status from public.gift_orders where id=$1',[custom]),[{payment_status:'paid'}])
+    })
+
     await context.test('archives and restores guests without altering linked records',async()=>{
       const archive=(actor,id,archived)=>get(db,'select public.wedding_save_group($1::jsonb,null,null,$2,$3)',[
         {set_archived:archived},actor,id,

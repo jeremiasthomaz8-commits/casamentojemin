@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Check, Plus, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import { submitGuestResponse } from './api'
@@ -22,6 +22,7 @@ const identitySchema=z.object({responsible_name:nameInput,phone:phoneInput,
 const familySchema=z.array(z.object({full_name:nameInput,attendance_status:z.enum(['yes','no'])})).min(1,'Adicione pelo menos uma pessoa da família.')
 
 export default function Rsvp() {
+  const navigateTo=useNavigate()
   const store=useStore()
   const {data,guest,loading,online,recover,forget}=store
   const [step,setStep]=useState(0)
@@ -66,8 +67,13 @@ export default function Rsvp() {
     requestKey.current ??=crypto.randomUUID()
     try {
       const response=await submitGuestResponse('rsvp',requestKey.current,{...input,members:family==='many'?values.members:[]})
-      setSuccess(values.attendance_status as 'yes'|'no')
-      await recover(response.token).catch(()=>{})
+      const hasConfirmed=values.attendance_status==='yes' || family==='many' && values.members.some(member=>member.attendance_status==='yes')
+      void recover(response.token).catch(()=>{})
+      if(hasConfirmed && data.settings.gifts_enabled) {
+        navigateTo('/presentes',{state:{attendanceConfirmed:true}})
+      } else {
+        setSuccess(values.attendance_status as 'yes'|'no')
+      }
     } catch(error) {
       setError(errorMessage(error))
     } finally {setSaving(false)}
@@ -81,7 +87,10 @@ export default function Rsvp() {
         :'Vamos sentir a sua falta. Obrigado por nos avisar e por fazer parte da nossa história!'}</p>
       {people.length>0&&<p><strong>{people.length} {people.length===1?'pessoa confirmada':'pessoas confirmadas'}</strong><br/>{people.map(member=>member.full_name).join(', ')}</p>}
       <p>Presentear é opcional.</p>
-      <Button to="/#conteudo">Voltar ao convite</Button>
+      <div className="button-row">
+        {saved==='yes'&&data.settings.gifts_enabled&&<Button to="/presentes">Ver lista de presentes</Button>}
+        <Button to="/#conteudo" variant="outline">Voltar ao convite</Button>
+      </div>
       <PrivateLink/>
       <button className="text-button" type="button" onClick={()=>{forget();setSuccess(null);requestKey.current=undefined;reset();navigate(0)}}>Preencher outra confirmação</button>
     </div>

@@ -53,6 +53,14 @@ export const statusLabel:Record<string,string> = {
   awaiting:'Aguardando pagamento',awaiting_receipt:'Aguardando comprovante',review:'Em análise',partial:'Pagamento parcial',
   mismatch:'Conciliação necessária',reconciled:'Valor recebido conferido',paid:'Pagamento confirmado',unidentified:'Pagamento não identificado',canceled:'Cancelado',expired:'Expirado',
 }
+export const contributionName = 'Presente de valor livre'
+export const maxContributionCents = 10_000_000
+export function parseContribution(value:string) {
+  const match=value.trim().match(/^(\d+)(?:[,.](\d{1,2}))?$/)
+  if (!match) return null
+  const cents=Number(match[1])*100+Number((match[2]??'').padEnd(2,'0'))
+  return cents>0 && cents<=maxContributionCents?cents:null
+}
 export const brl = (cents:number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)
 export const normalized = (str:string) => str.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR')
 export const slugify = (str:string) => normalized(str).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Button, Facts, Modal, OutsideLink, Signature } from './common'
 import { addCalendar, brand, dayCopy, displayDate, displayTime, giftIntro, heroCopy, story, storyLead, weddingTarget, weekday, type Photo, type Settings } from './model'
 import Rsvp from './rsvp'
-import { GiftCategories } from './shop'
+import { GiftCategories, GiftContribution } from './shop'
 import { useStore } from './state'
 import WeddingTimeline from './timeline'
 
@@ -61,10 +61,9 @@ const faq=[
 ]
 
 export default function Invitation() {
-  const {data,guest,cart}=useStore()
+  const {data,cart,contribution}=useStore()
   const {settings}=data
   const v=settings.visual
-  const completed=guest&&guest.attendance_status!=='unreported'
   const paragraphs=v.story?.split(/\n\s*\n/).filter(Boolean) ?? story
   const facts=[
     ['Data',displayDate(settings.wedding_date)],['Dia da semana',weekday(settings.wedding_date)],
@@ -72,7 +71,7 @@ export default function Invitation() {
     ['Endereço',settings.venue_address],['Estacionamento',settings.parking],['Traje sugerido',settings.dress_code],
   ]
   const categories=data.categories.filter(category=>category.gifts.length>0)
-  const hasCart=settings.gifts_enabled && cart.length>0
+  const hasCart=settings.gifts_enabled && (cart.length>0 || contribution>0)
   return <main id="conteudo">
     <section className="hero" aria-labelledby="title">
       <div className="hero-content">
@@ -136,20 +135,15 @@ export default function Invitation() {
     </section>
     {settings.gifts_enabled&&<section className="gift-catalog section-pad" id="lista-de-presentes" aria-labelledby="gift-catalog-title">
       <div className="section-heading"><h2 id="gift-catalog-title">Lista de presentes</h2><p>{v.gift_intro||giftIntro}</p></div>
-      {categories.length>0?<div className="gift-catalog-inner">
-        {categories.length>1&&<nav className="gift-category-links" aria-label="Ir para uma categoria de presentes">
-          {categories.map(category=><Button key={category.slug} to={'/#gift-category-'+category.slug} variant="outline">{category.name}</Button>)}
-        </nav>}
-        <GiftCategories categories={categories} heading="h3"/>
-      </div>:<p className="empty">A lista está indisponível no momento.</p>}
+      <div className="gift-catalog-inner">
+        <GiftContribution heading="h3"/>
+        {categories.length>0&&<GiftCategories categories={categories} heading="h3"/>}
+      </div>
     </section>}
     <section className="faq section-pad">
       <div className="section-heading"><h2>Dúvidas sobre o grande dia.</h2></div>
       {faq.map(([question,answer])=><details key={question}><summary>{question}<ChevronDown size={18}/></summary><p>{answer}</p></details>)}
     </section>
-    <div className={hasCart?'sticky-mobile has-cart':'sticky-mobile'}><Button to="/#confirmar-presenca">
-      {completed?'Ver minha resposta':'Confirmar presença'}</Button>
-      {hasCart&&<Button to="/carrinho" variant="outline">Ver carrinho</Button>}
-    </div>
+    {hasCart&&<div className="sticky-mobile"><Button to="/carrinho">Ver carrinho</Button></div>}
   </main>
 }

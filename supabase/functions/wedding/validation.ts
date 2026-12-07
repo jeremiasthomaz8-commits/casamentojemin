@@ -24,11 +24,12 @@ export const groupAdmin = group.extend({
 })
 export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120)
 export const orderInput = z.object({
-  items:z.array(z.object({id,quantity:z.number().int().min(1).max(99)})).min(1).max(48)
+  items:z.array(z.object({id,quantity:z.number().int().min(1).max(99)})).max(48)
     .refine(value => new Set(value.map(item => item.id)).size === value.length),
+  contribution_cents:z.number().int().min(1).max(10000000).optional(),
   message:z.string().trim().max(1000).optional(),
   key:id,
-})
+}).refine(order=>order.items.length>0 || order.contribution_cents!==undefined)
 export const reportInput = z.object({
   kind:z.enum(['attendance','received','pending','complete']),
   query:short.optional(), from:z.iso.date().optional(), to:z.iso.date().optional(), check:z.boolean().default(false),

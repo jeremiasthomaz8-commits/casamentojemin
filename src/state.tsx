@@ -1,16 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, configured, guestToken, setGuestToken, RequestError } from './api'
-import { defaults, type Guest, type Gift, type PublicData } from './model'
+import { defaults, maxContributionCents, type Guest, type Gift, type PublicData } from './model'
 
 type CartItem={slug:string;quantity:number}
 type State={
   data:PublicData;loading:boolean;online:boolean;refresh:()=>Promise<void>;
-  cart:CartItem[];setQuantity:(slug:string,quantity:number)=>void;add:(gift:Gift)=>void;clear:()=>void;
+  contribution:number;setContribution:(amount:number)=>void;cart:CartItem[];setQuantity:(slug:string,quantity:number)=>void;add:(gift:Gift)=>void;clear:()=>void;
   guest:Guest|null;guestError:string;token:string|null;recover:(token:string)=>Promise<Guest>;refreshGuest:()=>Promise<Guest|null>;forget:()=>void;
   notice:string;notify:(message:string)=>void;
 }
 const Context=createContext<State|null>(null)
 const cartKey='jemin.cart.v1'
+const contributionKey='jemin.contribution.v1'
 function loadCart():CartItem[] {
   try {
     const value=JSON.parse(localStorage.getItem(cartKey) ?? '[]')
@@ -22,6 +23,12 @@ export function Store({children}:{children:ReactNode}) {
   const [loading,setLoading]=useState(configured)
   const [online,setOnline]=useState(false)
   const [cart,setCart]=useState(loadCart)
+  const [contribution,setContribution]=useState(()=>{
+    try {
+      const cents=Number(localStorage.getItem(contributionKey))
+      return Number.isInteger(cents) && cents>0 && cents<=maxContributionCents?cents:0
+    } catch {return 0}
+  })
   const [guest,setGuest]=useState<Guest|null>(null)
   const [guestError,setGuestError]=useState('')
   const [token,setToken]=useState(guestToken)
@@ -52,6 +59,7 @@ export function Store({children}:{children:ReactNode}) {
   useEffect(()=>{void refresh()},[refresh])
   useEffect(()=>{void refreshGuest()},[refreshGuest])
   useEffect(()=>{try{localStorage.setItem(cartKey,JSON.stringify(cart))}catch{/* Storage is optional. */}},[cart])
+  useEffect(()=>{try{localStorage.setItem(contributionKey,String(contribution))}catch{/* Storage is optional. */}},[contribution])
   useEffect(()=>{
     if (!notice) return
     const timer=setTimeout(()=>notify(''),3000)
@@ -73,7 +81,7 @@ export function Store({children}:{children:ReactNode}) {
     notify('Presente adicionado ao carrinho.')
   }
   const forget=()=>{setGuestToken(null);setToken(null);setGuest(null);setGuestError('')}
-  return <Context.Provider value={{data,loading,online,refresh,cart,setQuantity,add,clear:()=>setCart([]),
+  return <Context.Provider value={{data,loading,online,refresh,cart,setQuantity,add,contribution,setContribution,clear:()=>{setCart([]);setContribution(0)},
     guest,guestError,token,recover,refreshGuest,forget,notice,notify}}>{children}</Context.Provider>
 }
 export function useStore(){return useContext(Context)!}

@@ -15,22 +15,22 @@ export const Problem=({message}:{message:string})=>message?<p role="alert" class
 
 const routes=[['/','Início'],['/#nossa-historia','Nossa história'],['/#o-grande-dia','O grande dia'],['/presentes','Lista de presentes']]
 export function Header() {
-  const {data,cart}=useStore()
+  const {cart,contribution,data,guest}=useStore()
   const [open,setOpen]=useState(false)
   const menu=useRef<HTMLButtonElement>(null)
   const location=useLocation()
-  const count=cart.reduce((sum,item)=>sum+item.quantity,0)
+  const count=cart.reduce((sum,item)=>sum+item.quantity,Number(contribution>0))
+  const answered=guest && guest.attendance_status!=='unreported'
   useEffect(()=>setOpen(false),[location.pathname, location.hash])
   return <header className="public-header">
     <Link to="/" className="home-mark" aria-label="Jeremias e Yasmin, início"><Mark src={data.settings.visual.monogram} /></Link>
     <nav aria-label="Navegação principal" id="public-navigation" className={open?'navigation open':'navigation'}
       onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);menu.current?.focus()}}}>
       {routes.map(([to,label])=><Link to={to} key={to} onClick={()=>setOpen(false)}>{label}</Link>)}
-      <Button to="/#confirmar-presenca" className="mobile-menu-rsvp">Confirmar presença</Button>
     </nav>
     <div className="header-actions">
       <Link className="bag" to="/carrinho" aria-label={'Carrinho com '+count+' presentes'}><ShoppingBag size={20} />{count>0&&<span>{count}</span>}</Link>
-      <Button to="/#confirmar-presenca" className="desktop-rsvp">Confirmar presença</Button>
+      <Button to="/#confirmar-presenca" className="header-rsvp">{answered?'Minha resposta':'Confirmar presença'}</Button>
       <button ref={menu} className="icon-button menu-toggle" aria-expanded={open} aria-controls="public-navigation"
         aria-label={open?'Fechar menu':'Abrir menu'} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
     </div>
@@ -61,11 +61,11 @@ export function Footer() {
   return <footer className="public-footer">
     <div className="footer-inner">
       <Signature src={settings.visual.logo} loading="lazy" />
-      <div className="footer-details">
-        <p className="footer-quote">O nosso caminho sempre foi um ao encontro do outro.</p>
-        <nav aria-label="Atalhos do rodapé">{routes.slice(1).map(([to,label])=><Link key={to} to={to}>{label}</Link>)}<Link to="/privacidade">Privacidade</Link></nav>
-        <p className="made-with-love">Feito com amor, para celebrar o nosso amor.</p>
-      </div>
+      <p className="footer-quote">O nosso caminho sempre foi um ao encontro do outro.</p>
+      <nav aria-label="Atalhos do rodapé">
+        {routes.slice(1).map(([to,label])=><Link key={to} to={to}>{label}</Link>)}
+        <Link to="/privacidade">Privacidade</Link>
+      </nav>
     </div>
   </footer>
 }

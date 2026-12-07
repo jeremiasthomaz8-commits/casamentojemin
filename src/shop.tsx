@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Check, Minus, Plus, Search, ShoppingBag, Trash2 } from 'lucide-react'
+import { Check, Gift as GiftIcon, Minus, Plus, Search, ShoppingBag, Trash2 } from 'lucide-react'
 import { api, submitGuestResponse } from './api'
 import { Button, CopyButton, Field, Modal, PrivateLink, Problem } from './common'
-import { brl, displayDate, errorMessage, giftIntro, normalized, statusLabel, type Category, type Gift, type Order } from './model'
+import { brl, contributionName, displayDate, errorMessage, giftIntro, maxContributionCents, normalized, parseContribution, statusLabel, type Category, type Gift, type Order } from './model'
 import { nameInput, phoneInput } from './rsvp'
 import { useStore } from './state'
 
@@ -11,8 +11,8 @@ const pixUnavailable='Em breve, nossa lista estará disponível para pagamento. 
 const currentOrderKey='jemin.current-order'
 const orderAttemptKey='jemin.order-attempt'
 const openOrder=(order:Order)=>sessionStorage.setItem(currentOrderKey,order.id)
-function orderAttempt(items:{id:string;quantity:number}[]) {
-  const selection=JSON.stringify(items)
+function orderAttempt(items:{id:string;quantity:number}[],contribution:number) {
+  const selection=JSON.stringify(contribution?{items,contribution}:items)
   try {
     const saved=JSON.parse(sessionStorage.getItem(orderAttemptKey)??'null')
     if(saved?.selection===selection&&typeof saved.key==='string')return saved.key as string
@@ -50,30 +50,64 @@ export function GiftCategories({categories,heading:Heading='h2'}:{categories:Cat
   </section>)
 }
 
+export function GiftContribution({heading:Heading='h2'}:{heading?:'h2'|'h3'}) {
+  const {contribution,setContribution}=useStore()
+  const [value,setValue]=useState(()=>contribution?(contribution/100).toFixed(2).replace('.',','):'')
+  const [error,setError]=useState('')
+  const navigate=useNavigate()
+  function submit(event:FormEvent) {
+    event.preventDefault()
+    const cents=parseContribution(value)
+    if(cents===null){setError('Informe um valor entre '+brl(1)+' e '+brl(maxContributionCents)+', com até duas casas decimais.');return}
+    setContribution(cents)
+    navigate('/carrinho')
+  }
+  return <section id="valor-livre" className="gift-contribution" aria-labelledby="valor-livre-titulo">
+    <div className="gift-contribution-copy">
+      <GiftIcon size={25} strokeWidth={1.4} aria-hidden="true"/>
+      <div><Heading id="valor-livre-titulo">{contributionName}</Heading><p>Escolha quanto deseja nos presentear via Pix.</p></div>
+    </div>
+    <form onSubmit={submit}>
+      <div className="gift-contribution-fields">
+        <Field label="Valor em reais"><input inputMode="decimal" placeholder="0,00" maxLength={12}
+          value={value} onChange={event=>{setValue(event.target.value);setError('')}} aria-invalid={Boolean(error)} /></Field>
+        <button className="button primary" type="submit">{contribution?'Atualizar valor':'Adicionar ao carrinho'}</button>
+      </div>
+      <Problem message={error}/>
+    </form>
+  </section>
+}
+
 export function Marketplace() {
-  const {data,loading,cart}=useStore()
-  const [category,setCategory]=useState('')
+  const {data,loading,cart,contribution}=useStore()
+  const location=useLocation()
+  const confirmed=location.state?.attendanceConfirmed===true
+  const confirmationHeading=useRef<HTMLParagraphElement>(null)
+  useEffect(()=>{if(confirmed)confirmationHeading.current?.focus({preventScroll:true})},[confirmed])
   const [query,setQuery]=useState('')
   const [price,setPrice]=useState('')
   const [sort,setSort]=useState('')
   const groups=useMemo(()=>{
     const queryKey=normalized(query.trim())
-    return data.categories.filter(item=>!category||item.slug===category).map(item=>{
+    return data.categories.map(item=>{
       const gifts=item.gifts
         .filter(gift=>normalized(gift.name+' '+gift.description).includes(queryKey))
         .filter(gift=>price==='under'?gift.price_cents<=20000:price==='middle'?gift.price_cents>20000&&gift.price_cents<=50000:price==='over'?gift.price_cents>50000:true)
       if(sort)gifts.sort((a,b)=>sort==='up'?a.price_cents-b.price_cents:b.price_cents-a.price_cents)
       return {...item,gifts}
     }).filter(item=>item.gifts.length>0)
-  },[data.categories,category,query,price,sort])
+  },[data.categories,query,price,sort])
   return <main className="shop-page" id="conteudo">
-    <section className="page-intro"><h1>Lista de presentes</h1><p>{data.settings.visual.gift_intro||giftIntro}</p>
-      <p className="signed">Com carinho, {data.settings.groom_name} e {data.settings.bride_name}.</p></section>
+    <section className="page-intro">
+      {confirmed&&<div className="attendance-banner">
+        <div><p role="status" tabIndex={-1} ref={confirmationHeading}><Check size={22} aria-hidden="true"/> Confirmação registrada!</p><span>Presentear é opcional.</span></div>
+        <Link className="text-button" to="/agradecimento">Ver minha confirmação</Link>
+      </div>}
+      <h1>Lista de presentes</h1><p>{data.settings.visual.gift_intro||giftIntro}</p>
+    </section>
     <section className="shop-content content-wrap">
+      {data.settings.gifts_enabled&&<GiftContribution/>}
       {loading?<p role="status">Carregando...</p>:!data.settings.gifts_enabled?<p className="empty">Nossa lista está indisponível no momento.</p>:<>
-        <nav className="category-tabs" aria-label="Categorias de presentes">
-          {[{slug:'',name:'Todos os presentes'},...data.categories].map(item=><button type="button" key={item.slug}
-            aria-pressed={item.slug===category} onClick={()=>setCategory(item.slug)}>{item.name}</button>)}</nav>
         <div className="shop-filters">
           <Field label="Buscar presente"><div className="search"><Search size={18}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Ex.: cafeteira"/></div></Field>
           <Field label="Faixa de preço"><select value={price} onChange={event=>setPrice(event.target.value)}><option value="">Todos os preços</option>
@@ -84,7 +118,7 @@ export function Marketplace() {
         {groups.length?<GiftCategories categories={groups}/>:<p className="empty" role="status">Nenhum presente encontrado.</p>}
       </>}
     </section>
-    {cart.length>0&&<div className="sticky-mobile"><Button to="/carrinho"><ShoppingBag size={18}/> Ver carrinho</Button></div>}
+    {(cart.length>0||contribution>0)&&<div className="sticky-mobile"><Button to="/carrinho"><ShoppingBag size={18}/> Ver carrinho</Button></div>}
   </main>
 }
 
@@ -94,16 +128,16 @@ function useItems() {
   return cart.map(item=>({...item,gift:bySlug.get(item.slug)}))
 }
 export function Cart() {
-  const {data,loading,setQuantity}=useStore()
+  const {data,loading,setQuantity,contribution,setContribution}=useStore()
   const items=useItems()
-  const total=items.reduce((sum,item)=>sum+(item.gift?.price_cents??0)*item.quantity,0)
-  const units=items.reduce((sum,item)=>sum+item.quantity,0)
+  const total=items.reduce((sum,item)=>sum+(item.gift?.price_cents??0)*item.quantity,contribution)
+  const units=items.reduce((sum,item)=>sum+item.quantity,Number(contribution>0))
   const unavailable=items.some(item=>!item.gift?.available)
   return <main id="conteudo" className="content-wrap checkout-wrap">
     <h1>Seu carrinho</h1>
-    {loading?<p role="status">Carregando...</p>:items.length?<>
+    {loading?<p role="status">Carregando...</p>:units>0?<>
       <div className="cart-layout"><div className="cart-items">{items.map(({gift,quantity,slug})=><article className="cart-row" key={slug}>
-        {gift&&<GiftImage gift={gift}/>}
+        {gift?<GiftImage gift={gift}/>:<div className="gift-image-empty"><GiftIcon size={24} aria-hidden="true"/></div>}
         <div><h2>{gift?.name||'Presente indisponível'}</h2><p>{gift?brl(gift.price_cents)+' por contribuição':'Este presente está indisponível no momento.'}</p>
           {gift&&!gift.available&&<p>Indisponível no momento</p>}</div>
         <div className="cart-controls"><div className="quantity" aria-label={'Quantidade de '+(gift?.name??'presente')}>
@@ -112,7 +146,15 @@ export function Cart() {
           <button type="button" aria-label="Aumentar quantidade" disabled={!gift?.available||quantity>=99} onClick={()=>setQuantity(slug,quantity+1)}><Plus size={16}/></button></div>
           <button type="button" className="icon-button" aria-label={'Remover '+(gift?.name??'presente')} onClick={()=>setQuantity(slug,0)}><Trash2 size={17}/></button></div>
         <strong>{gift&&brl(gift.price_cents*quantity)}</strong>
-      </article>)}</div>
+      </article>)}
+        {contribution>0&&<article className="cart-row">
+          <div className="gift-image-empty"><GiftIcon size={26} strokeWidth={1.4} aria-hidden="true"/></div>
+          <div><h2>{contributionName}</h2><Link className="text-button" to="/presentes#valor-livre">Alterar valor</Link></div>
+          <div className="cart-controls"><button type="button" className="icon-button" aria-label="Remover presente de valor livre"
+            onClick={()=>setContribution(0)}><Trash2 size={17}/></button></div>
+          <strong>{brl(contribution)}</strong>
+        </article>}
+      </div>
       <aside className="checkout-card"><h2>Resumo</h2><dl><div><dt>Total de presentes</dt><dd>{units}</dd></div>
         <div><dt>Valor total</dt><dd>{brl(total)}</dd></div></dl>
         {data.checkout&&!unavailable?<Button to="/pagamento">Finalizar com Pix</Button>:<p className="muted">{unavailable?'Remova os presentes indisponíveis para continuar.':pixUnavailable}</p>}
@@ -217,10 +259,11 @@ function Pix({order}:{order:Order}) {
     </aside></div>
 }
 export function Checkout() {
-  const {data,cart,guest,guestError,token,loading,online,clear,refresh,refreshGuest}=useStore()
+  const {data,contribution,guest,guestError,token,loading,online,clear,refresh,refreshGuest}=useStore()
   const location=useLocation()
   const items=useItems()
-  const [current,setCurrent]=useState(()=>location.state?.viewOrder || (items.length?null:sessionStorage.getItem(currentOrderKey)))
+  const hasItems=items.length>0 || contribution>0
+  const [current,setCurrent]=useState(()=>location.state?.viewOrder || (hasItems?null:sessionStorage.getItem(currentOrderKey)))
   const [immediate,setImmediate]=useState<Order|null>(null)
   const [note,setNote]=useState('')
   const [busy,setBusy]=useState(false)
@@ -228,12 +271,12 @@ export function Checkout() {
   const order=guest?.orders.find(item=>item.id===current) ?? (immediate?.id===current?immediate:null)
   async function create(event:FormEvent) {
     event.preventDefault()
-    if(!token||busy||!items.length||items.some(item=>!item.gift?.available))return
+    if(!token||busy||!hasItems||items.some(item=>!item.gift?.available))return
     const requested=items.map(item=>({id:item.gift!.id,quantity:item.quantity})).sort((a,b)=>a.id.localeCompare(b.id))
-    const key=orderAttempt(requested)
+    const key=orderAttempt(requested,contribution)
     setBusy(true);setError('')
     try {
-      const result=await api<Order>('order',{key,message:note,items:requested},token)
+      const result=await api<Order>('order',{key,message:note,items:requested,contribution_cents:contribution||undefined},token)
       sessionStorage.removeItem(orderAttemptKey)
       openOrder(result);setImmediate(result);setCurrent(result.id);clear();void refreshGuest();void refresh()
     }catch(error){setError(errorMessage(error));void refresh()}
@@ -241,15 +284,17 @@ export function Checkout() {
   }
   return <main id="conteudo" className="content-wrap checkout-wrap"><h1>Pagamento via Pix</h1>
     {order?<Pix order={order}/>:guestError&&current?<Problem message={guestError}/>:loading||current&&token&&!guest?<p role="status">Carregando...</p>:
-      !cart.length?<div className="empty"><p>Seu carrinho está vazio.</p><Button to="/presentes">Ver lista de presentes</Button></div>:
+      !hasItems?<div className="empty"><p>Seu carrinho está vazio.</p><Button to="/presentes">Ver lista de presentes</Button></div>:
       !online||!data.checkout?<div className="empty"><p>{pixUnavailable}</p><Button to="/carrinho" variant="outline">Voltar ao carrinho</Button></div>:
       !guest?<Identification onReady={()=>setError('')}/>:<form className="checkout-card" onSubmit={create}>
         <h2>De quem é esse presente?</h2><p><strong>{guest.responsible_name}</strong></p>
         <Field label="Deixe uma mensagem carinhosa para os noivos (opcional)"><textarea rows={4} maxLength={1000}
           value={note} onChange={event=>setNote(event.target.value)}/></Field>
         <ul className="review-list">{items.map(item=><li key={item.slug}><span>{item.quantity} × {item.gift?.name??'Presente indisponível'}</span>
-          <strong>{item.gift&&brl(item.quantity*item.gift.price_cents)}</strong></li>)}</ul>
-        <p className="order-total">Valor total <strong>{brl(items.reduce((sum,item)=>sum+item.quantity*(item.gift?.price_cents??0),0))}</strong></p>
+          <strong>{item.gift&&brl(item.quantity*item.gift.price_cents)}</strong></li>)}
+          {contribution>0&&<li><span>{contributionName}</span><strong>{brl(contribution)}</strong></li>}
+        </ul>
+        <p className="order-total">Valor total <strong>{brl(items.reduce((sum,item)=>sum+item.quantity*(item.gift?.price_cents??0),contribution))}</strong></p>
         <Problem message={error}/>
         <div className="button-row"><button className="button primary" disabled={busy||items.some(item=>!item.gift?.available)}>{busy?'Preparando Pix...':'Gerar Pix'}</button>
           <Button to="/carrinho" variant="outline">Voltar ao carrinho</Button></div><PrivateLink/>

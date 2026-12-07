@@ -29,6 +29,7 @@ globalThis.fetch=async (input,options)=>{
 }
 globalThis.Deno={env:{get:name=>config[name]},serve:callback=>{handler=callback}}
 await import('../supabase/functions/wedding/index.ts')
+const {orderInput}=await import('../supabase/functions/wedding/validation.ts')
 
 function call(action,headers={},method='POST',body={}){
   return handler(new Request('http://localhost/functions/v1/wedding/'+action,{
@@ -56,6 +57,16 @@ test('Edge HTTP handler only advertises configured browser origins',async()=>{
   const allowed=await call('public',{origin:config.APP_ORIGINS},'OPTIONS')
   assert.equal(allowed.status,204)
   assert.equal(allowed.headers.get('Access-Control-Allow-Origin'),config.APP_ORIGINS)
+})
+
+test('Order validation accepts a contribution without catalog items',()=>{
+  const key=crypto.randomUUID()
+  const custom={items:[],key,contribution_cents:5975}
+  assert.equal(orderInput.parse(custom).contribution_cents,5975)
+  assert.ok(orderInput.safeParse({...custom,items:[{id:crypto.randomUUID(),quantity:1}]}).success)
+  for(const amount of [undefined,0,-1,1.5,10000001]) {
+    assert.equal(orderInput.safeParse({...custom,contribution_cents:amount}).success,false)
+  }
 })
 
 test('RSVP and independent gift checkout verify their own submissions',async()=>{

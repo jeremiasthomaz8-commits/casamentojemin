@@ -410,7 +410,8 @@ Deno.serve(async req => {
       if (previous) return json((await orderDetails(groupId,previous.id))[0])
       const payment=required<Row>(await db.from('payment_settings').select('pix_key,pix_key_type,beneficiary_name,beneficiary_city,payment_enabled').single())
       if (!pixReady(payment)) throw new ApiError('pix_disabled',409)
-      const order=result(await db.rpc('wedding_create_order',{p_group:groupId,p_key:data.key,p_items:data.items,p_message:data.message ?? ''}))
+      const items=data.contribution_cents===undefined?data.items:[...data.items,{amount_cents:data.contribution_cents}]
+      const order=result(await db.rpc('wedding_create_order',{p_group:groupId,p_key:data.key,p_items:items,p_message:data.message ?? ''}))
       return json((await orderDetails(groupId,order))[0])
     }
     if (action==='claim') {
