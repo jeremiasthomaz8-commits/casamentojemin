@@ -63,7 +63,9 @@ export function Footer() {
       <Signature src={settings.visual.logo} loading="lazy" />
       <p className="footer-quote">O nosso caminho sempre foi um ao encontro do outro.</p>
       <nav aria-label="Atalhos do rodapé">
-        {routes.slice(1).map(([to,label])=><Link key={to} to={to}>{label}</Link>)}
+        <Link to="/#nossa-historia">História</Link>
+        <Link to="/#o-grande-dia">O grande dia</Link>
+        <Link to="/presentes">Presentes</Link>
         <Link to="/privacidade">Privacidade</Link>
       </nav>
     </div>
