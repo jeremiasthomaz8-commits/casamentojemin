@@ -5,8 +5,8 @@ export type Gift = { id:string; slug:string; name:string; description:string; im
 export type Category = { slug:string;name:string;display_order:number;gifts:Gift[] }
 export type Photo = {id:string;image_url:string;alt_text:string;caption:string|null;display_order:number;is_active?:boolean}
 export type Visual = {
-  logo?:string; monogram?:string;hero?:string;hero_alt?:string;secondary_one?:string;secondary_one_alt?:string;
-  secondary_two?:string;secondary_two_alt?:string;hero_intro?:string;hero_copy?:string;day_copy?:string;
+  logo?:string; monogram?:string;hero?:string;hero_alt?:string;
+  hero_intro?:string;hero_copy?:string;day_copy?:string;
   gift_intro?:string;story?:string;story_photo?:string;story_photo_alt?:string;timeline?:Record<string,string>;
 }
 export type Settings = {
@@ -26,12 +26,13 @@ export type Guest = {responsible_name:string;attendance_status:Attendance;rsvp_m
 
 export const brand = {
   mark:'/brand/monograma-principal.svg', logo:'/brand/logo-principal.svg?v=20270321',
-  foliage:'/brand/folhagem-oficial.webp', hero:'/brand/convite-21-marco.png',
+  foliage:'/brand/folhagem-oficial.webp', invitation:'/brand/convite-21-marco.png',
+  hero:'/brand/beijo-na-testa.webp', heroAlt:'Jeremias beija a testa de Yasmin enquanto ela sorri para a câmera',
   detail:'/brand/guardanapo.webp', table:'/brand/mesa.webp',
 }
 export const storyLead = 'O amor sempre soube o caminho, só precisou esperar o tempo certo.'
 export const story = paragraphs
-export const giftIntro = 'Ter vocês com a gente nesse dia já é um presente. Se quiserem nos presentear, escolham um item da nossa lista. Os presentes são simbólicos, e cada contribuição via Pix vai ajudar a cobrir os custos do nosso casamento.'
+export const giftIntro = 'Sua presença já é um presente. Se quiser contribuir, escolha um valor livre ou um presente simbólico da lista. Cada contribuição via Pix ajuda a cobrir os custos do nosso casamento.'
 export const heroCopy = 'Uma história de amizade, reencontros e amor. Agora, queremos celebrar o nosso para sempre ao lado de pessoas especiais como você.'
 export const dayCopy = 'Estamos preparando cada detalhe com muito carinho e queremos você ao nosso lado para celebrar esse momento tão especial.'
 export const milestones = [
@@ -46,7 +47,8 @@ export const milestones = [
 export const defaults:PublicData = {
   settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-21',ceremony_time:'09:00:00',timezone:'America/Sao_Paulo',
     venue_name:'Gaúcho Grill e Pizza',city:'Jundiaí — SP',venue_address:'R. do Retiro, 2235 – Vila das Hortências, Jundiaí – SP, 13209-355',maps_url:'https://www.google.com/maps/search/?api=1&query=Ga%C3%BAcho%20Grill%20e%20Pizza%2C%20R.%20do%20Retiro%2C%202235%2C%20Vila%20das%20Hort%C3%AAncias%2C%20Jundia%C3%AD%20-%20SP%2C%2013209-355',rsvp_deadline:null,
-    rsvp_enabled:true,gifts_enabled:true,dress_code:null,parking:null,additional_information:'Cada convidado é responsável pelo pagamento da própria refeição. O valor é de R$ 80,00 por pessoa e está sujeito a alteração. Crianças de 5 a 12 anos têm 60% de desconto.',visual:{}},
+    rsvp_enabled:true,gifts_enabled:true,dress_code:null,parking:null,additional_information:'Cada convidado é responsável pelo pagamento da própria refeição. O valor é de R$ 80,00 por pessoa e está sujeito a alteração. Crianças de 5 a 12 anos têm 60% de desconto.',
+    visual:{hero:brand.hero,hero_alt:brand.heroAlt}},
   gallery:[],categories:catalog,checkout:false,rsvp:true,
 }
 export const statusLabel:Record<string,string> = {
@@ -68,10 +70,6 @@ export const displayDate = (value:string, dateStyle:'full'|'long'|'short' = 'lon
   new Intl.DateTimeFormat('pt-BR',{dateStyle,timeZone:'America/Sao_Paulo'})
     .format(new Date(value.includes('T')?value:value+'T12:00:00-03:00'))
 export const displayTime = (value:string|null) => value?.slice(0,5).replace(':','h')
-export const weekday = (date:string) => {
-  const text=new Intl.DateTimeFormat('pt-BR',{weekday:'long',timeZone:'America/Sao_Paulo'}).format(new Date(date+'T12:00:00-03:00'))
-  return text.charAt(0).toUpperCase()+text.slice(1)
-}
 export function weddingTarget(settings:Settings) {
   const time=(settings.ceremony_time ?? '00:00').slice(0,5)
   const wall=new Date(settings.wedding_date+'T'+time+':00Z')

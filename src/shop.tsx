@@ -31,7 +31,7 @@ function GiftCard({gift}:{gift:Gift}) {
   const navigate=useNavigate()
   const actions=<><button type="button" className="button primary" disabled={!gift.available} onClick={()=>{add(gift);navigate('/carrinho')}}>
     {gift.available?'Presentear':'Indisponível no momento'}</button>
-    {gift.available&&<button type="button" className="text-button gift-add" onClick={()=>add(gift)}>Adicionar ao carrinho</button>}</>
+    {gift.available&&<button type="button" className="text-button gift-add" onClick={()=>add(gift)}><ShoppingBag size={15}/> Adicionar ao carrinho</button>}</>
   return <article className="product-card">
     <button className="product-image" type="button" onClick={()=>setOpen(true)} aria-label={'Ver detalhes de '+gift.name}><GiftImage gift={gift}/></button>
     <div className="product-details"><button className="product-name" onClick={()=>setOpen(true)}>{gift.name}</button>
@@ -65,7 +65,7 @@ export function GiftContribution({heading:Heading='h2'}:{heading?:'h2'|'h3'}) {
   return <section id="valor-livre" className="gift-contribution" aria-labelledby="valor-livre-titulo">
     <div className="gift-contribution-copy">
       <GiftIcon size={25} strokeWidth={1.4} aria-hidden="true"/>
-      <div><Heading id="valor-livre-titulo">{contributionName}</Heading><p>Escolha quanto deseja nos presentear via Pix.</p></div>
+      <div><Heading id="valor-livre-titulo">{contributionName}</Heading><p>Escolha o valor da sua contribuição via Pix.</p></div>
     </div>
     <form onSubmit={submit}>
       <div className="gift-contribution-fields">

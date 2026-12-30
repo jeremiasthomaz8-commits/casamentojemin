@@ -18,15 +18,29 @@ export function Header() {
   const {cart,contribution,data,guest}=useStore()
   const [open,setOpen]=useState(false)
   const menu=useRef<HTMLButtonElement>(null)
+  const navigation=useRef<HTMLElement>(null)
   const location=useLocation()
   const count=cart.reduce((sum,item)=>sum+item.quantity,Number(contribution>0))
   const answered=guest && guest.attendance_status!=='unreported'
-  useEffect(()=>setOpen(false),[location.pathname, location.hash])
-  return <header className="public-header">
+  useEffect(()=>setOpen(false),[location.key])
+  useEffect(()=>{
+    if(!open)return
+    navigation.current?.querySelector('a')?.focus({preventScroll:true})
+    function dismiss(event:Event){
+      if(event.target instanceof Node && !navigation.current?.contains(event.target) && !menu.current?.contains(event.target))setOpen(false)
+    }
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('focusin',dismiss)
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss)
+      document.removeEventListener('focusin',dismiss)
+    }
+  },[open])
+  return <header className="public-header" onKeyDown={event=>{if(open&&event.key==='Escape'){setOpen(false);menu.current?.focus()}}}>
     <Link to="/" className="home-mark" aria-label="Jeremias e Yasmin, início"><Mark src={data.settings.visual.monogram} /></Link>
-    <nav aria-label="Navegação principal" id="public-navigation" className={open?'navigation open':'navigation'}
-      onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);menu.current?.focus()}}}>
-      {routes.map(([to,label])=><Link to={to} key={to} onClick={()=>setOpen(false)}>{label}</Link>)}
+    <nav ref={navigation} aria-label="Navegação principal" id="public-navigation" className={open?'navigation open':'navigation'}>
+      {routes.filter(([to])=>to!=='/presentes'||data.settings.gifts_enabled).map(([to,label])=>
+        <Link to={to} key={to} aria-current={location.pathname+location.hash===to?'location':undefined} onClick={()=>setOpen(false)}>{label}</Link>)}
     </nav>
     <div className="header-actions">
       <Link className="bag" to="/carrinho" aria-label={'Carrinho com '+count+' presentes'}><ShoppingBag size={20} />{count>0&&<span>{count}</span>}</Link>
@@ -37,21 +51,29 @@ export function Header() {
   </header>
 }
 export function ScrollToRoute() {
-  const {pathname,hash}=useLocation()
+  const {pathname,hash,key}=useLocation()
+  const {loading}=useStore()
+  const pending=Boolean(hash)&&loading
   useEffect(()=>{
-    if (hash) requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView())
-    else window.scrollTo(0,0)
-  },[pathname,hash])
+    if(pending)return
+    if(!hash){
+      window.scrollTo({top:0,behavior:'instant'})
+      return
+    }
+    const frame=requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView())
+    return ()=>cancelAnimationFrame(frame)
+  },[pathname,hash,key,pending])
   return null
 }
 export function Facts({settings}:{settings:Settings}) {
   return <div className="facts">
     <div className="facts-group">
-      <span><CalendarDays size={20}/>{displayDate(settings.wedding_date)}</span>
+      <span><CalendarDays size={20}/><time dateTime={settings.wedding_date}>{displayDate(settings.wedding_date,'full')}</time></span>
       {settings.ceremony_time&&<span><Clock3 size={20}/><time dateTime={settings.ceremony_time}>{displayTime(settings.ceremony_time)}</time></span>}
     </div>
     <div className="facts-group">
-      <span><MapPin size={20}/>{settings.venue_name}</span><span>{settings.city}</span>
+      <span><MapPin size={20}/>{settings.venue_name}</span>
+      <span>{settings.city}</span>
     </div>
   </div>
 }
@@ -88,8 +110,8 @@ export function PrivateLink() {
   return <div className="private-link"><p>Guarde este link para acessar apenas sua confirmação e seus pedidos. Compartilhe somente com pessoas de confiança.</p>
     <CopyButton value={new URL('/agradecimento#chave='+token,canonical).href} /></div>
 }
-export function OutsideLink({href,children}:{href:string;children:ReactNode}) {
-  return <a className="button outline" href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={16}/></a>
+export function OutsideLink({href,children,variant='outline'}:{href:string;children:ReactNode;variant?:'primary'|'outline'}) {
+  return <a className={'button '+variant} href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={16}/></a>
 }
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
   const ref=useRef<HTMLDialogElement>(null)
