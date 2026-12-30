@@ -28,6 +28,7 @@ export const brand = {
   mark:'/brand/monograma-principal.svg', logo:'/brand/logo-principal.svg?v=20270321',
   foliage:'/brand/folhagem-oficial.webp', invitation:'/brand/convite-21-marco.png',
   hero:'/brand/beijo-na-testa.webp', heroAlt:'Jeremias beija a testa de Yasmin enquanto ela sorri para a câmera',
+  storyPhoto:'/brand/nossa-historia.jpg', storyAlt:'Yasmin e Jeremias sorrindo lado a lado, ela de camisa rosa e colete marrom, ele de óculos e camisa marrom',
   detail:'/brand/guardanapo.webp', table:'/brand/mesa.webp',
 }
 export const storyLead = 'O amor sempre soube o caminho, só precisou esperar o tempo certo.'
@@ -48,7 +49,7 @@ export const defaults:PublicData = {
   settings:{groom_name:'Jeremias',bride_name:'Yasmin',wedding_date:'2027-03-21',ceremony_time:'09:00:00',timezone:'America/Sao_Paulo',
     venue_name:'Gaúcho Grill e Pizza',city:'Jundiaí — SP',venue_address:'R. do Retiro, 2235 – Vila das Hortências, Jundiaí – SP, 13209-355',maps_url:'https://www.google.com/maps/search/?api=1&query=Ga%C3%BAcho%20Grill%20e%20Pizza%2C%20R.%20do%20Retiro%2C%202235%2C%20Vila%20das%20Hort%C3%AAncias%2C%20Jundia%C3%AD%20-%20SP%2C%2013209-355',rsvp_deadline:null,
     rsvp_enabled:true,gifts_enabled:true,dress_code:null,parking:null,additional_information:'Cada convidado é responsável pelo pagamento da própria refeição. O valor é de R$ 80,00 por pessoa e está sujeito a alteração. Crianças de 5 a 12 anos têm 60% de desconto.',
-    visual:{hero:brand.hero,hero_alt:brand.heroAlt}},
+    visual:{hero:brand.hero,hero_alt:brand.heroAlt,story_photo:brand.storyPhoto,story_photo_alt:brand.storyAlt}},
   gallery:[],categories:catalog,checkout:false,rsvp:true,
 }
 export const statusLabel:Record<string,string> = {
